@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quirk.systems/schemas/creative-package.candidate.schema.json",
+  "title": "Quirk Creative Package (candidate v0.1)",
+  "$defs": {
+    "id": {"type":"string","pattern":"^[a-z][a-z0-9._-]{0,127}$"},
+    "text": {"type":"string","minLength":1,"maxLength":4096,"pattern":"\\S"},
+    "path": {"type":"string","minLength":1,"maxLength":512},
+    "digest": {"type":"string","pattern":"^sha256:[a-f0-9]{64}$"},
+    "observation": {"type":"object","additionalProperties":false,"required":["status","reason"],"properties":{"status":{"enum":["preserved","lost","unverified","not_applicable"]},"reason":{"$ref":"#/$defs/text"},"evidence_ref":{"$ref":"#/$defs/text"}}}
+  },
+  "type":"object","additionalProperties":false,
+  "required":["schema_version","creative_id","revision","owner_ref","rights","files","protected_choices","targets","authority_effect"],
+  "properties":{
+    "schema_version":{"const":"creative-package.candidate.v0.1"},
+    "creative_id":{"$ref":"#/$defs/id"},
+    "revision":{"$ref":"#/$defs/text"},
+    "owner_ref":{"$ref":"#/$defs/text"},
+    "rights":{"type":"object","additionalProperties":false,"required":["status","provenance_refs"],"properties":{"status":{"enum":["clear","restricted","unclear"]},"provenance_refs":{"type":"array","items":{"$ref":"#/$defs/text"},"uniqueItems":true}}},
+    "files":{"type":"array","minItems":1,"maxItems":1000,"items":{"type":"object","additionalProperties":false,"required":["path","role","digest"],"properties":{"path":{"$ref":"#/$defs/path"},"role":{"enum":["source","composition","runtime","behavior","expression","provenance","receipt"]},"digest":{"$ref":"#/$defs/digest"}}}},
+    "protected_choices":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["id","statement"],"properties":{"id":{"$ref":"#/$defs/id"},"statement":{"$ref":"#/$defs/text"}}}},
+    "targets":{"type":"array","minItems":1,"maxItems":100,"items":{"type":"object","additionalProperties":false,"required":["id","format","artifact_path","dimensions","choices"],"properties":{"id":{"$ref":"#/$defs/id"},"format":{"enum":["gltf","glb","usd","usda","usdc","usdz","native","other"]},"artifact_path":{"$ref":"#/$defs/path"},"dimensions":{"type":"object","additionalProperties":false,"required":["asset","composition","behavior","expression","intent","capability"],"properties":{"asset":{"$ref":"#/$defs/observation"},"composition":{"$ref":"#/$defs/observation"},"behavior":{"$ref":"#/$defs/observation"},"expression":{"$ref":"#/$defs/observation"},"intent":{"$ref":"#/$defs/observation"},"capability":{"$ref":"#/$defs/observation"}}},"choices":{"type":"object","additionalProperties":{"$ref":"#/$defs/observation"}}}}},
+    "authority_effect":{"const":"none"}
+  }
+}
