@@ -1,0 +1,29 @@
+{
+  "elapsed_ms": 4205,
+  "environment": "local",
+  "estimated_ceiling_usd": 0.0033374293333333334,
+  "observed_at": "2026-12-06T06:26:33.904337+00:00",
+  "passed": true,
+  "protocol": "qre001.synthetic.v1",
+  "receipt_sha256": "445ef63e8fb35643a2c8db35eb3246774ed79bd1549b4cab025c0568ee8cb959",
+  "results": {
+    "01_source": "pass",
+    "02_allowed": "pass",
+    "03_scope": "pass",
+    "04_expired": "pass",
+    "05_revoked": "pass",
+    "06_duplicate": "pass",
+    "07_restart": "pass",
+    "08_redaction": "pass",
+    "09_receipt": "pass",
+    "10_budget": "pass",
+    "11_replay": "pass"
+  },
+  "revision": null,
+  "run_id": null,
+  "source": {
+    "requirements.txt": "0686f668d814f9945d4cbe3ff9ee8c8f12ccf18284054f9248b1e135cb881a2c",
+    "runner.py": "1a895d1f8b56c1bbe931557b6aae04a215ea23ba44c6a84affd6df0366c39358",
+    "workflow.py": "5378eb8169d07872bf8b4c6e16b7bc8e72aac9a653818653ff08162a82b8f479"
+  }
+}
