@@ -1,0 +1,9 @@
+services:
+  - type: workflow
+    name: quirk-evidence-runner-sandbox
+    runtime: python
+    region: ohio
+    rootDir: sandbox/qre001
+    buildCommand: python -m pip install -r requirements.txt && python runner.py && python runner.py --build-manifest
+    startCommand: python workflow.py
+    autoDeployTrigger: 'off'
