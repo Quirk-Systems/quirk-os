@@ -54,6 +54,8 @@ on:
       - 'supabase/tests/sync_control_plane_outbox_claim_benchmark.sql'
       - 'tests/test_sync_control_plane.py'
       - 'tests/test_semantic_discovery.py'
+      - 'tests/test_semantic_host.py'
+      - 'tests/test_semantic_adoption.py'
       - 'tests/test_manifest_admission.py'
       - 'tests/test_validator_metrics.py'
       - 'workflows/quirk-sync-control-plane.workflow.yaml'
