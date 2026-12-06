@@ -1,0 +1,194 @@
+{
+  "schema_version": "evidence-receipt.v1",
+  "receipt_id": "qreceipt.qtax-adoption.b9b51cbe2025",
+  "repository": "Quirk-Systems/quirk-os",
+  "status": "verified",
+  "subject": {
+    "base_commit": "aeaf80d79427be6f3c4639eb6bcb7ff4f70b1797",
+    "commit": "b9b51cbe2025b5ad95044c6ee1cc349d8a057d96",
+    "changed_paths": [
+      ".github/workflows/sync-control-plane-conformance.yml",
+      "docs/sync-control-plane/SEMANTIC_ADOPTION.md",
+      "evals/sync-control-plane/semantic-source-locks.json",
+      "evals/sync-control-plane/semantic-source-snapshots/concept-registry.json",
+      "evals/sync-control-plane/semantic-source-snapshots/core-tranche.json",
+      "evals/sync-control-plane/semantic-source-snapshots/experience-critic.txt",
+      "evals/sync-control-plane/semantic-source-snapshots/feed-manifest.json",
+      "evals/sync-control-plane/semantic-source-snapshots/feed-readme.txt",
+      "evals/sync-control-plane/semantic-source-snapshots/generator-provider.txt",
+      "evals/sync-control-plane/semantic-source-snapshots/index.json",
+      "evals/sync-control-plane/semantic-source-snapshots/scaffold-mcp.txt",
+      "scripts/semantic_adoption.py",
+      "scripts/sync_control_plane/semantic_adoption.py",
+      "scripts/sync_control_plane/semantic_discovery.py",
+      "scripts/sync_control_plane/semantic_host.py",
+      "tests/test_semantic_adoption.py",
+      "tests/test_semantic_discovery.py",
+      "tests/test_semantic_host.py"
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "qclaim.qtax-adoption.b9b51cbe2025",
+      "claim_type": "test",
+      "authority_effect": "none",
+      "statement": "Hosted Sync Control Plane Conformance job 145902308694 tested synthetic merge cffbe6bfe122549949b854869aae09bf3de20db4; its tree 196bc5bcdd481e03e71c87f45671fd589ecda49b exactly matches subject b9b51cbe2025b5ad95044c6ee1cc349d8a057d96. 500 tests ran, 499 passed and one skipped, including all 40 semantic discovery, host and adoption methods. Actual pinned agent/skill Git blobs and seven public snapshots verified all ten source observations, then constructed three candidate mappings and replayed the portable record offline. Database guard, admission conformance and committed-result reproduction passed. Host auth/review callbacks are synthetic; no live plugin, service, production auth, actual system deletion, independent rights/human fidelity review, activation, merge or deployment. Evidence: https://github.com/Quirk-Systems/quirk-os/actions/runs/47592595921.",
+      "evidence_paths": [
+        ".github/workflows/sync-control-plane-conformance.yml",
+        "docs/sync-control-plane/SEMANTIC_ADOPTION.md",
+        "evals/sync-control-plane/semantic-source-locks.json",
+        "evals/sync-control-plane/semantic-source-snapshots/concept-registry.json",
+        "evals/sync-control-plane/semantic-source-snapshots/core-tranche.json",
+        "evals/sync-control-plane/semantic-source-snapshots/experience-critic.txt",
+        "evals/sync-control-plane/semantic-source-snapshots/feed-manifest.json",
+        "evals/sync-control-plane/semantic-source-snapshots/feed-readme.txt",
+        "evals/sync-control-plane/semantic-source-snapshots/generator-provider.txt",
+        "evals/sync-control-plane/semantic-source-snapshots/index.json",
+        "evals/sync-control-plane/semantic-source-snapshots/scaffold-mcp.txt",
+        "scripts/semantic_adoption.py",
+        "scripts/sync_control_plane/semantic_adoption.py",
+        "scripts/sync_control_plane/semantic_discovery.py",
+        "scripts/sync_control_plane/semantic_host.py",
+        "tests/test_semantic_adoption.py",
+        "tests/test_semantic_discovery.py",
+        "tests/test_semantic_host.py"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "path": ".github/workflows/sync-control-plane-conformance.yml",
+      "state": "present",
+      "git_blob": "2fe9011dbffbf50d5fabdc51ef700cbc0bffd5c1",
+      "sha256": "sha256:0c64577a38a7fe7499137a20de7a754f96c0467222ef7229b4ffdde7db8a0ce0"
+    },
+    {
+      "path": "docs/sync-control-plane/SEMANTIC_ADOPTION.md",
+      "state": "present",
+      "git_blob": "733434ce87048ef01f96cc724b52f1eced450e34",
+      "sha256": "sha256:78f3609ccdb5b1a1a24f89088c47cb15985ac3081e3dd8b4fed0ef312ec945f1"
+    },
+    {
+      "path": "evals/sync-control-plane/semantic-source-locks.json",
+      "state": "present",
+      "git_blob": "826c864764a8c20547abb79b809aaf6490125416",
+      "sha256": "sha256:5df1fb6d1f2ebe4c84b7a6ea0cee4a31db5f3e7a399d2ff5cde07f0cb8c3d301"
+    },
+    {
+      "path": "evals/sync-control-plane/semantic-source-snapshots/concept-registry.json",
+      "state": "present",
+      "git_blob": "601015d1d3faea6c664332b4c243f33eaea0098e",
+      "sha256": "sha256:16ea0a5d6558ccd2f193fd6511fbd8fa9686bd8efb7efe4be5a1661e8629bc7f"
+    },
+    {
+      "path": "evals/sync-control-plane/semantic-source-snapshots/core-tranche.json",
+      "state": "present",
+      "git_blob": "2aadbc1a01cb5e66c8d5f182d7b0cdb4f429341b",
+      "sha256": "sha256:0092a19e9695eae1dc7a9178b8ff688dbe4b8fcaf7b44833dc3e951d49441760"
+    },
+    {
+      "path": "evals/sync-control-plane/semantic-source-snapshots/experience-critic.txt",
+      "state": "present",
+      "git_blob": "3df79316441c6e465213d9cec5cff25a98c63771",
+      "sha256": "sha256:afaa2c3f723e8ccc7e760577fcbf95f4117f84911b7b3b70e65375d0cf33c6cf"
+    },
+    {
+      "path": "evals/sync-control-plane/semantic-source-snapshots/feed-manifest.json",
+      "state": "present",
+      "git_blob": "08270498b6d636de93cf463ddea071bd50467953",
+      "sha256": "sha256:85762f0054b1b671a511312709f2cfece6346b60fda9bd510ccaeb2da83cb89f"
+    },
+    {
+      "path": "evals/sync-control-plane/semantic-source-snapshots/feed-readme.txt",
+      "state": "present",
+      "git_blob": "f8b1af4183d1472be73f9d371318f0b4f101491c",
+      "sha256": "sha256:fb1136326ff5773bad55bd3674115ce0aedffc4a2770b6c49bda468de3f7d45f"
+    },
+    {
+      "path": "evals/sync-control-plane/semantic-source-snapshots/generator-provider.txt",
+      "state": "present",
+      "git_blob": "2def6d1db553ab0690da21e845b1db633916d11e",
+      "sha256": "sha256:3823fede979eaee731c35c0f8f86ff2d66720f9e6e679e25d24316615cc6fecd"
+    },
+    {
+      "path": "evals/sync-control-plane/semantic-source-snapshots/index.json",
+      "state": "present",
+      "git_blob": "5316e49247d714fddd8a3da9c7d7933353b3d75a",
+      "sha256": "sha256:f7d69f3d747426fbddd0216c7fa503dba2bdce1b52576fc937c034992549ea9d"
+    },
+    {
+      "path": "evals/sync-control-plane/semantic-source-snapshots/scaffold-mcp.txt",
+      "state": "present",
+      "git_blob": "e75b9f8104425d103a7fd9f06c36dbbde4e9702b",
+      "sha256": "sha256:b7e0f4dea547f784de6270a684172ca8f58d0ca47245fccbaa17f36d921fb51a"
+    },
+    {
+      "path": "scripts/semantic_adoption.py",
+      "state": "present",
+      "git_blob": "98b14f539d51f60d1211a29804d21ab9fa9d7ffe",
+      "sha256": "sha256:e92c819d4705e37ce587f59473a9de8786d6e17845ed1bf21e873d2b22ddafeb"
+    },
+    {
+      "path": "scripts/sync_control_plane/semantic_adoption.py",
+      "state": "present",
+      "git_blob": "6ff86e0906eb763944f4744c63664e8e869dd86d",
+      "sha256": "sha256:afcb6f4a731c72eed97aa69074d2b1511e76565b156e236950c791a7dec78326"
+    },
+    {
+      "path": "scripts/sync_control_plane/semantic_discovery.py",
+      "state": "present",
+      "git_blob": "71b556097833ce5ed61b74875090b6b280737644",
+      "sha256": "sha256:617551c7a3b74521fa5f6ac25ef4cbf1355abfd43768d4b9aff690ec39b95d59"
+    },
+    {
+      "path": "scripts/sync_control_plane/semantic_host.py",
+      "state": "present",
+      "git_blob": "c45bf5ff1a06031fbf4d1861d5ff6c5a0089cca2",
+      "sha256": "sha256:c4ea45471c000574f898d22f34348707878a7edbc96d13cea86e0f836b795ccf"
+    },
+    {
+      "path": "tests/test_semantic_adoption.py",
+      "state": "present",
+      "git_blob": "0c25fdd2db74593541ce20679c7cd3b7b4bf30ff",
+      "sha256": "sha256:3c473cc4f1fb6e6a746e7b1f5ffb39666c5c6d57ac744dc0bafa78f761121213"
+    },
+    {
+      "path": "tests/test_semantic_discovery.py",
+      "state": "present",
+      "git_blob": "d38bdb66543c7f4cba7c39ac5bcb0d5bbfbb2790",
+      "sha256": "sha256:94845e07c0a4d10d6705963303d494e9f99ffd7996bbcbf5d1e298e72255fd40"
+    },
+    {
+      "path": "tests/test_semantic_host.py",
+      "state": "present",
+      "git_blob": "07a0ae1fce33d392d631f53584e3c2ada04768fa",
+      "sha256": "sha256:d6fbe9a54ce296dde208356e330682d0acc6eabec6b9be7b5730a916ff6dfe28"
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "python -m unittest discover -s tests -p 'test_*.py' -v",
+        "result": "pass",
+        "exit_code": 0
+      },
+      {
+        "command": "python scripts/validate_sync_control_plane.py --repo . --output evals/sync-control-plane/conformance-results.json --metrics-output evals/sync-control-plane/conformance-metrics.json --write-step-summary --require-admit",
+        "result": "pass",
+        "exit_code": 0
+      },
+      {
+        "command": "git diff --exit-code -- evals/sync-control-plane/conformance-results.json",
+        "result": "pass",
+        "exit_code": 0
+      }
+    ],
+    "verified_at": "2026-12-06T01:21:48Z"
+  },
+  "authority": {
+    "admission_effect": "none",
+    "authority_ref": null
+  },
+  "correction": null,
+  "receipt_sha256": "sha256:7370de6c690892de2d0d4f23b7f3eac80654307d8b0fc9a4514d5fb7262e9d04"
+}
