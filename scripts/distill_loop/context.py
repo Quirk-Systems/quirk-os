@@ -78,7 +78,7 @@ def next_run_context(ledger: dict[str, Any], *, root: Path | None = None) -> dic
             "runtime_loadable": False,
         }
         if root is not None:
-            problems = _on_disk_problems(root, source)
+            problems = on_disk_source_problems(root, source)
             if problems:
                 context["quarantined"].append({"candidate_id": candidate_id, "problems": problems})
                 continue
@@ -86,7 +86,8 @@ def next_run_context(ledger: dict[str, Any], *, root: Path | None = None) -> dic
     return context
 
 
-def _on_disk_problems(root: Path, source: dict[str, Any]) -> list[str]:
+def on_disk_source_problems(root: Path, source: dict[str, Any]) -> list[str]:
+    """Verify the files referenced by one promoted context source against its ledger entry."""
     manifest_path = root / source["manifest_path"]
     skill_path = root / source["source_path"]
     if not manifest_path.exists() or not skill_path.exists():
@@ -98,6 +99,8 @@ def _on_disk_problems(root: Path, source: dict[str, Any]) -> list[str]:
         return ["promoted candidate package on disk is unreadable or not valid JSON"]
     if not isinstance(manifest, dict):
         return ["promoted candidate manifest on disk is not an object"]
+    if not isinstance(manifest.get("integrity"), dict):
+        return ["promoted candidate manifest integrity must be an object"]
     problems = validate_manifest_integrity(manifest, skill_text)
     if manifest.get("integrity", {}).get("manifest_sha256") != source["manifest_sha256"]:
         problems.append("on-disk manifest digest drifted from promoted digest")

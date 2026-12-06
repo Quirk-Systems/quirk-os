@@ -39,6 +39,10 @@ run receipt (immutable) + run trace
   -> next_run_context                            only promoted candidates whose on-disk digests still match
 ```
 
+## Try a move on a second task
+
+Two synthetic decision briefs exercise the reviewed candidate's claim normalization and contradiction mapping. The first trial earns a follow-up only if it improves a frozen result and passes every key. The second trial must supply fresh cases from a different domain. The [specification, results, and replay commands](transfer-trial.md) cover both runs.
+
 ## What the trigger will not do
 
 - Distill a `blocked`, `abstained`, or `failed` run.

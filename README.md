@@ -27,6 +27,10 @@ Agent manifests under `agents/` are candidate contracts validated by `scripts/va
 
 Start here: [`agents/README.md`](agents/README.md)
 
+### Distill Loop
+
+The Distill Loop extracts a candidate procedure from a completed run. Maintainers can compare two of its moves on a second decision brief, inspect which claims improved, and replay a case where including an obsolete source gave the wrong answer. [Worked transfer trials](docs/distill-loop/transfer-trial.md)
+
 ## Core laws
 
 - Every consequential mutation owes a receipt.
