@@ -70,15 +70,16 @@ class SemanticAdoptionTests(unittest.TestCase):
     def test_actual_pinned_source_trial_and_offline_replay(self):
         from sync_control_plane.semantic_discovery import discover
         snapshots = ROOT / "evals/sync-control-plane/semantic-source-snapshots"
-        external = {
-            ("Quirk-Systems/quirk-feed", "27f770fd43540f7acafb3c5e82c552856e66344a", "README.md"):
-                snapshots / "feed-readme.txt",
-            ("Quirk-Systems/quirk-core", "b3162b0cd6dcc6c07570f240ca33c711ed860f0b", "contracts/v0.2/TRANCHE.json"):
-                snapshots / "core-tranche.json",
-        }
+        index = json.loads((snapshots / "index.json").read_text())
+        external = {(x["repository"], x["commit"], x["path"]): snapshots / x["fixture"]
+                    for x in index["sources"]}
         def read(repository, commit, path):
             key = (repository, commit, path)
             return external[key].read_bytes() if key in external else self.reader(*key)
+        observations = inspect_sources(self.locks, read)
+        self.assertEqual(10, len(observations))
+        self.assertTrue(all(x["disposition"] == "observed_not_admitted" for x in observations),
+                        observations)
         raw = build_authority_trial(self.locks, read)
         pin = hashlib.sha256(raw).hexdigest()
         catalog = json.loads(raw)

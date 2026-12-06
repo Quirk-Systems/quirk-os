@@ -45,7 +45,7 @@ class SemanticHost:
         except Exception:
             return False
 
-    def _binding(self, credential, query, action):
+    def _binding(self, credential, query, action, destination=None):
         if type(query) is not dict or set(query) != QUERY_FIELDS or any(
             type(v) is not str or not v.strip() or v != v.strip() for v in query.values()
         ):
@@ -58,8 +58,10 @@ class SemanticHost:
             raise DiscoveryDenied("authentication required")
         binding = {"principal": actor, "action": action, "query": deepcopy(query),
                    "catalog_sha256s": sorted({pin for _, pin in self._catalogs})}
+        if destination is not None:
+            binding["destination"] = destination
         if not self._allowed(self._authorize, binding):
-            raise DiscoveryDenied("authorization required")
+            raise DiscoveryDenied("authorization required for scope or destination")
         return binding
 
     def _hits(self, binding):
@@ -87,11 +89,8 @@ class SemanticHost:
         )) or (not external and destination is not None):
             raise DiscoveryDenied("invalid export request or missing destination")
         binding = self._binding(credential, query,
-                                "export_external" if external else "export_internal")
-        if external:
-            binding["destination"] = destination
-            if not self._allowed(self._authorize, binding):
-                raise DiscoveryDenied("destination not authorized")
+                                "export_external" if external else "export_internal",
+                                destination=destination)
         hits = self._hits(binding)
         if any(hit["mapping_review"] != "independently_verified"
                or hit["disposition"] != "candidate" for hit in hits):

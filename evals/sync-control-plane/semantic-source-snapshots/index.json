@@ -1,0 +1,47 @@
+{
+  "schema_version": "semantic-source-snapshots.v1",
+  "sources": [
+    {
+      "repository": "Quirk-Systems/quirk-feed",
+      "commit": "27f770fd43540f7acafb3c5e82c552856e66344a",
+      "path": ".quirk/manifest.json",
+      "fixture": "feed-manifest.json"
+    },
+    {
+      "repository": "Quirk-Systems/project-scaffold",
+      "commit": "1e04dfc91941905fff7312403bf0817eb2768c0f",
+      "path": "docs/recommendations/mcp/MCP.md",
+      "fixture": "scaffold-mcp.txt"
+    },
+    {
+      "repository": "Quirk-Systems/quirk-generator",
+      "commit": "8b5d979e3c4cb42f076d2bf5836267e290bf873f",
+      "path": "lib/provider-config.ts",
+      "fixture": "generator-provider.txt"
+    },
+    {
+      "repository": "Quirk-Systems/quirk-feed",
+      "commit": "27f770fd43540f7acafb3c5e82c552856e66344a",
+      "path": "README.md",
+      "fixture": "feed-readme.txt"
+    },
+    {
+      "repository": "Quirk-Systems/.github",
+      "commit": "45abd75aeea6681f0b3b04fa63e865037620e474",
+      "path": ".quirk/registry.json",
+      "fixture": "concept-registry.json"
+    },
+    {
+      "repository": "Quirk-Systems/project-scaffold",
+      "commit": "1e04dfc91941905fff7312403bf0817eb2768c0f",
+      "path": ".claude/agents/experience-critic.md",
+      "fixture": "experience-critic.txt"
+    },
+    {
+      "repository": "Quirk-Systems/quirk-core",
+      "commit": "b3162b0cd6dcc6c07570f240ca33c711ed860f0b",
+      "path": "contracts/v0.2/TRANCHE.json",
+      "fixture": "core-tranche.json"
+    }
+  ]
+}

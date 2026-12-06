@@ -36,6 +36,7 @@ on:
       - 'schemas/**'
       - 'scripts/sync_control_plane/**'
       - 'scripts/validate_sync_control_plane.py'
+      - 'scripts/semantic_adoption.py'
       - 'scripts/manifest_admission.py'
       - 'scripts/prove_manifest_boundaries.py'
       - 'scripts/ingest_github_approval.py'
