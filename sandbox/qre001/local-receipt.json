@@ -1,11 +1,11 @@
 {
-  "elapsed_ms": 4205,
+  "elapsed_ms": 4704,
   "environment": "local",
   "estimated_ceiling_usd": 0.0033374293333333334,
-  "observed_at": "2026-12-06T06:26:33.904337+00:00",
+  "observed_at": "2026-12-06T06:30:41.113885+00:00",
   "passed": true,
   "protocol": "qre001.synthetic.v1",
-  "receipt_sha256": "445ef63e8fb35643a2c8db35eb3246774ed79bd1549b4cab025c0568ee8cb959",
+  "receipt_sha256": "f787e41d2a13895d7620330e42929d6b17b4446b7e40d7676422498a3389f264",
   "results": {
     "01_source": "pass",
     "02_allowed": "pass",
@@ -23,7 +23,7 @@
   "run_id": null,
   "source": {
     "requirements.txt": "0686f668d814f9945d4cbe3ff9ee8c8f12ccf18284054f9248b1e135cb881a2c",
-    "runner.py": "1a895d1f8b56c1bbe931557b6aae04a215ea23ba44c6a84affd6df0366c39358",
+    "runner.py": "8e9e0f3742c207101639a9e2c507d35ca9a4a35c1fefde5d1c1632ba904fa597",
     "workflow.py": "5378eb8169d07872bf8b4c6e16b7bc8e72aac9a653818653ff08162a82b8f479"
   }
 }
