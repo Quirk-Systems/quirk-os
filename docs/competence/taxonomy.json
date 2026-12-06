@@ -1,0 +1,36 @@
+{
+  "version": "0.1.0",
+  "status": "candidate",
+  "authority_effect": "none",
+  "provider_kinds": {
+    "human_specialist": "Contextual human judgment or practiced expertise; synthetic identities only in this pack.",
+    "ai_model": "Statistical inference or generation; model use confers no priority.",
+    "deterministic_function": "Repeatable function or finite rule.",
+    "mathematical_method": "Formal optimization, proof or statistical method.",
+    "workflow": "Reusable procedural sequence.",
+    "collective": "Coordinated competence of multiple participants.",
+    "mechanical": "Engineered physical or simulated behavior.",
+    "institutional": "Established procedural or institutional knowledge.",
+    "environmental": "Structure or conditions that produce a useful effect.",
+    "composite": "Composition of independently identified competence providers."
+  },
+  "outcome_kinds": {
+    "delivered": "Useful work delivered",
+    "developed": "Human ability independently demonstrated",
+    "embedded": "Competence embedded in a reusable mechanism",
+    "independent": "Capability persists after originating provider disappears"
+  },
+  "dimensions": [
+    "provider_kind",
+    "capability",
+    "domain",
+    "revision",
+    "evidence_profile",
+    "context",
+    "goal",
+    "restrictions",
+    "uncertainty",
+    "outcome_kind"
+  ],
+  "extension_policy": "Propose a versioned taxonomy extension; preserve old meaning and provenance. Classification is not admission."
+}

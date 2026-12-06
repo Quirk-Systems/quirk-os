@@ -27,6 +27,10 @@ Agent manifests under `agents/` are candidate contracts validated by `scripts/va
 
 Start here: [`agents/README.md`](agents/README.md)
 
+### Heterogeneous competence (candidate)
+
+QCOMP-001 proposes provider-neutral competence classification, evidence-constrained selection and independently retained capability. The synthetic reference selector cannot execute or admit providers. See [`docs/competence/README.md`](docs/competence/README.md).
+
 ## Core laws
 
 - Every consequential mutation owes a receipt.
