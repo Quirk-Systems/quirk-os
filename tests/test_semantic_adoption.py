@@ -3,6 +3,7 @@ import hashlib
 import json
 import sys
 import unittest
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -65,3 +66,35 @@ class SemanticAdoptionTests(unittest.TestCase):
                          {m["target"]["domain"] for m in catalog["mappings"]})
         self.assertTrue(all(m["relation"] == "analogous" for m in catalog["mappings"]))
         self.assertEqual("unverified", catalog["records"][0]["ownership"]["status"])
+
+    def test_actual_pinned_source_trial_and_offline_replay(self):
+        from sync_control_plane.semantic_discovery import discover
+        snapshots = ROOT / "evals/sync-control-plane/semantic-source-snapshots"
+        external = {
+            ("Quirk-Systems/quirk-feed", "27f770fd43540f7acafb3c5e82c552856e66344a", "README.md"):
+                snapshots / "feed-readme.txt",
+            ("Quirk-Systems/quirk-core", "b3162b0cd6dcc6c07570f240ca33c711ed860f0b", "contracts/v0.2/TRANCHE.json"):
+                snapshots / "core-tranche.json",
+        }
+        def read(repository, commit, path):
+            key = (repository, commit, path)
+            return external[key].read_bytes() if key in external else self.reader(*key)
+        raw = build_authority_trial(self.locks, read)
+        pin = hashlib.sha256(raw).hexdigest()
+        catalog = json.loads(raw)
+        self.assertEqual("capability_never_implies_authority", catalog["records"][0]["meaning"])
+        # Offline disappearance simulation: only the portable catalog is copied
+        # into the isolated consumer directory. No reader, Git or external
+        # source is passed to the discovery function.
+        with tempfile.TemporaryDirectory() as directory:
+            portable = Path(directory) / "portable.json"
+            portable.write_bytes(raw)
+            for mapping in catalog["mappings"]:
+                target = mapping["target"]
+                query = {k: target[k] for k in (
+                    "domain", "taxonomy_id", "taxonomy_version", "category_id")}
+                result, = discover(portable.read_bytes(), trusted_sha256=pin,
+                    purpose="semantic-review", audience="internal-reviewer", **query)
+                self.assertEqual(catalog["records"][0], result["source"])
+                self.assertEqual(mapping, result["mapping"])
+                self.assertEqual("none", result["authority_effect"])

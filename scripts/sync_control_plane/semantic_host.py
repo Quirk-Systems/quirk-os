@@ -81,11 +81,17 @@ class SemanticHost:
     def discover(self, credential, query):
         return self._hits(self._binding(credential, query, "discover"))
 
-    def export(self, credential, query, *, external=False):
-        if type(external) is not bool:
-            raise DiscoveryDenied("invalid export request")
+    def export(self, credential, query, *, external=False, destination=None):
+        if type(external) is not bool or (external and (
+            type(destination) is not str or not destination.strip() or destination != destination.strip()
+        )) or (not external and destination is not None):
+            raise DiscoveryDenied("invalid export request or missing destination")
         binding = self._binding(credential, query,
                                 "export_external" if external else "export_internal")
+        if external:
+            binding["destination"] = destination
+            if not self._allowed(self._authorize, binding):
+                raise DiscoveryDenied("destination not authorized")
         hits = self._hits(binding)
         if any(hit["mapping_review"] != "independently_verified"
                or hit["disposition"] != "candidate" for hit in hits):
@@ -104,6 +110,7 @@ class SemanticHost:
                    "source_catalog_sha256s": binding["catalog_sha256s"],
                    "export_sha256": hashlib.sha256(raw).hexdigest(),
                    "principal": binding["principal"], "query": deepcopy(binding["query"]),
+                   "destination": destination,
                    "mapping_ids": [m["mapping_id"] for m in mappings],
                    "authority_effect": "none"}
         final = dict(binding, export_sha256=receipt["export_sha256"],

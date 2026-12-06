@@ -69,11 +69,19 @@ def validate_catalog(catalog):
     if type(records) is not list or type(mappings) is not list:
         raise ValueError("expected record and mapping lists")
     by_key = {}
+    category_definitions = {}
+
+    def register_category(target):
+        key = tuple(target[k] for k in ("domain", "taxonomy_id", "taxonomy_version", "category_id"))
+        if key in category_definitions and category_definitions[key] != target["definition"]:
+            raise ValueError("conflicting taxonomy category definition")
+        category_definitions[key] = target["definition"]
     for record in records:
         _shape(record, SOURCE_FIELDS)
         for field in ("object_key", "version", "meaning", "uncertainty"):
             _text(record[field])
         _target(record["origin"])
+        register_category(record["origin"])
         for field in ("provenance", "evidence", "applicability"):
             _texts(record[field])
         ownership = record["ownership"]
@@ -105,6 +113,7 @@ def validate_catalog(catalog):
                       "rationale", "uncertainty"):
             _text(mapping[field])
         _target(mapping["target"])
+        register_category(mapping["target"])
         _texts(mapping["conditions"], required=False)
         _texts(mapping["evidence"])
         key = (mapping["object_key"], mapping["source_version"])
@@ -224,9 +233,18 @@ def discover_federated(catalogs, **query):
     records, mappings = {}, {}
     bindings = {}
     hits = {}
+    categories = {}
+
+    def check_category(target):
+        key = tuple(target[k] for k in ("domain", "taxonomy_id", "taxonomy_version", "category_id"))
+        if key in categories and categories[key] != target["definition"]:
+            raise ValueError("federated taxonomy category conflict")
+        categories[key] = target["definition"]
+
     for raw, pin in catalogs:
         catalog = load_catalog(raw, trusted_sha256=pin)
         for source in catalog["records"]:
+            check_category(source["origin"])
             key = (source["object_key"], source["version"])
             if key in records and records[key] != source:
                 raise ValueError("federated source conflict")
@@ -234,6 +252,7 @@ def discover_federated(catalogs, **query):
         for mapping in catalog["mappings"]:
             key = mapping["mapping_id"]
             target = mapping["target"]
+            check_category(target)
             binding = (mapping["object_key"], mapping["source_version"]) + tuple(
                 target[k] for k in ("domain", "taxonomy_id", "taxonomy_version", "category_id"))
             if key in mappings and mappings[key] != mapping:
@@ -262,3 +281,25 @@ def composition_candidates(catalogs, **query):
              "authority_effect": "none"}
             for i, a in enumerate(results) for b in results[i + 1:]
             if a["source"]["object_key"] != b["source"]["object_key"]]
+
+
+def taxonomy_successor_proposal(raw, *, trusted_sha256, old_mapping_id, new_mapping_id):
+    """Compare exact versions without auto-following redirects or admitting them."""
+    _text(old_mapping_id)
+    _text(new_mapping_id)
+    catalog = load_catalog(raw, trusted_sha256=trusted_sha256)
+    indexed = {m["mapping_id"]: m for m in catalog["mappings"]}
+    if old_mapping_id not in indexed or new_mapping_id not in indexed:
+        raise ValueError("unknown mapping version")
+    old, new = indexed[old_mapping_id], indexed[new_mapping_id]
+    a, b = old["target"], new["target"]
+    if (old["object_key"], a["domain"], a["taxonomy_id"]) != (
+            new["object_key"], b["domain"], b["taxonomy_id"]):
+        raise ValueError("successor crosses identity or taxonomy boundary")
+    if a["taxonomy_version"] == b["taxonomy_version"]:
+        raise ValueError("successor must name a different explicit taxonomy version")
+    sources = validate_catalog(catalog)
+    return {"previous": {"mapping": old, "source": sources[(old["object_key"], old["source_version"])]},
+            "proposed": {"mapping": new, "source": sources[(new["object_key"], new["source_version"])]},
+            "catalog_sha256": trusted_sha256, "disposition": "requires_redirect_review",
+            "authority_effect": "none", "automatic_redirect": False}

@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from sync_control_plane.semantic_discovery import (
     composition_candidates, discover, discover_federated, export_for_scope,
-    extend_catalog, load_catalog, validate_catalog,
+    extend_catalog, load_catalog, taxonomy_successor_proposal, validate_catalog,
 )
 
 
@@ -217,6 +217,46 @@ class SemanticDiscoveryTests(unittest.TestCase):
         self.assertEqual("none", pair["authority_effect"])
         self.assertEqual(2, len(pair["inputs"]))
         self.assertEqual([], composition_candidates([(self.raw, self.pin)], **self.scope_query()))
+
+
+    def test_taxonomy_conflicting_category_definitions_rejected(self):
+        altered = self.changed(lambda c: c["records"].append(dict(c["records"][0], object_key="test.other")))
+        new = copy.deepcopy(altered["mappings"][0])
+        new.update(mapping_id="mapping.other", object_key="test.other")
+        new["target"]["definition"] = "Contradictory interpretation."
+        altered["mappings"].append(new)
+        with self.assertRaisesRegex(ValueError, "conflicting taxonomy category"):
+            validate_catalog(altered)
+
+    def test_federated_category_conflict_rejected(self):
+        other = self.changed(lambda c: c["records"][0].update(object_key="test.other"))
+        for mapping in other["mappings"]:
+            mapping["object_key"] = "test.other"
+            mapping["mapping_id"] += ".other"
+        other["mappings"][0]["target"]["definition"] = "Contradictory interpretation."
+        raw = json.dumps(other).encode()
+        with self.assertRaisesRegex(ValueError, "taxonomy category conflict"):
+            discover_federated([(self.raw, self.pin), (raw, hashlib.sha256(raw).hexdigest())],
+                               **self.scope_query())
+
+    def test_explicit_taxonomy_successor_keeps_history_and_does_not_redirect(self):
+        new = copy.deepcopy(self.catalog["mappings"][0])
+        new["mapping_id"] = "mapping.successor"
+        new["target"]["taxonomy_version"] = "trial-2"
+        new["target"]["category_id"] = "reviewed-label"
+        raw = extend_catalog(self.raw, trusted_sha256=self.pin, mappings=[new])
+        pin = hashlib.sha256(raw).hexdigest()
+        proposal = taxonomy_successor_proposal(raw, trusted_sha256=pin,
+            old_mapping_id=self.catalog["mappings"][0]["mapping_id"], new_mapping_id=new["mapping_id"])
+        self.assertEqual("requires_redirect_review", proposal["disposition"])
+        self.assertEqual("none", proposal["authority_effect"])
+        self.assertFalse(proposal["automatic_redirect"])
+        self.assertEqual(self.catalog["mappings"][0], proposal["previous"]["mapping"])
+        result, = self.query(raw=raw, pin=pin)
+        self.assertEqual(self.catalog["mappings"][0], result["mapping"])
+        with self.assertRaises(ValueError):
+            taxonomy_successor_proposal(raw, trusted_sha256=pin,
+                old_mapping_id=new["mapping_id"], new_mapping_id=new["mapping_id"])
 
 
 if __name__ == "__main__":

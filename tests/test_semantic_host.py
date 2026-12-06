@@ -76,17 +76,17 @@ class SemanticHostTests(unittest.TestCase):
     def test_external_export_unknown_rights_denied_even_with_callback(self):
         with self.assertRaisesRegex(DiscoveryDenied, "rights"):
             self.trusted(review_resolver=lambda _: True,
-                         external_disclosure=lambda _: True).export("valid", self.query, external=True)
+                         external_disclosure=lambda _: True).export("valid", self.query, external=True, destination="approved-recipient")
 
     def test_external_export_needs_exact_content_disclosure_decision(self):
         c = json.loads(self.raw)
         c["records"][0]["ownership"] = {"status": "verified", "refs": ["synthetic:rights"]}
         self.raw = json.dumps(c).encode()
         with self.assertRaises(DiscoveryDenied):
-            self.trusted(review_resolver=lambda _: True).export("valid", self.query, external=True)
+            self.trusted(review_resolver=lambda _: True).export("valid", self.query, external=True, destination="approved-recipient")
         seen = []
         raw, receipt = self.trusted(review_resolver=lambda _: True,
-            external_disclosure=lambda b: seen.append(b) or True).export("valid", self.query, external=True)
+            external_disclosure=lambda b: seen.append(b) or True).export("valid", self.query, external=True, destination="approved-recipient")
         self.assertEqual(raw, seen[0]["export_bytes"])
         self.assertEqual(receipt, seen[0]["receipt"])
         self.assertEqual(receipt["export_sha256"], seen[0]["export_sha256"])
@@ -96,3 +96,11 @@ class SemanticHostTests(unittest.TestCase):
             host = self.host(authenticate=lambda _: "human.reviewer", authorize=decision)
             with self.assertRaisesRegex(DiscoveryDenied, "authorization required"):
                 host.discover("valid", self.query)
+
+    def test_external_destination_cannot_be_omitted_or_changed(self):
+        with self.assertRaisesRegex(DiscoveryDenied, "destination"):
+            self.trusted().export("valid", self.query, external=True)
+        host = self.host(authenticate=lambda _: "human.reviewer",
+                         authorize=lambda b: b.get("destination") in (None, "allowed"))
+        with self.assertRaisesRegex(DiscoveryDenied, "destination"):
+            host.export("valid", self.query, external=True, destination="other")
