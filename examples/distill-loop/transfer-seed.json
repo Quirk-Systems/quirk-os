@@ -1,0 +1,41 @@
+{
+  "revision": "synthetic-delivery-v1",
+  "cases": [
+    {
+      "id": "supplier-date-conflict",
+      "domain": "supplier-delivery",
+      "claims": [
+        {"id": "dispatch-note", "key": "crate-17.delivery_day", "value": "Tuesday"},
+        {"id": "booking-slip", "key": "crate-17.delivery_day", "value": "Thursday"},
+        {"id": "dock-map", "key": "crate-17.dock", "value": "east"}
+      ],
+      "expected": {
+        "crate-17.delivery_day": {"state": "conflict", "values": ["Thursday", "Tuesday"], "sources": ["booking-slip", "dispatch-note"]},
+        "crate-17.dock": {"state": "agreed", "values": ["east"], "sources": ["dock-map"]}
+      }
+    },
+    {
+      "id": "supplier-separate-attributes",
+      "domain": "supplier-delivery",
+      "claims": [
+        {"id": "packing-list", "key": "crate-22.pack_count", "value": "12"},
+        {"id": "bay-sign", "key": "crate-22.dock", "value": "west"}
+      ],
+      "expected": {
+        "crate-22.pack_count": {"state": "agreed", "values": ["12"], "sources": ["packing-list"]},
+        "crate-22.dock": {"state": "agreed", "values": ["west"], "sources": ["bay-sign"]}
+      }
+    },
+    {
+      "id": "supplier-confirmed",
+      "domain": "supplier-delivery",
+      "claims": [
+        {"id": "schedule-copy", "key": "crate-31.delivery_day", "value": "Thursday"},
+        {"id": "carrier-slip", "key": "crate-31.delivery_day", "value": "Thursday"}
+      ],
+      "expected": {
+        "crate-31.delivery_day": {"state": "agreed", "values": ["Thursday"], "sources": ["carrier-slip", "schedule-copy"]}
+      }
+    }
+  ]
+}
