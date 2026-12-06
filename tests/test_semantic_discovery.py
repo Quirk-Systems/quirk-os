@@ -11,7 +11,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from sync_control_plane.semantic_discovery import discover, load_catalog, validate_catalog
+from sync_control_plane.semantic_discovery import (
+    composition_candidates, discover, discover_federated, export_for_scope,
+    extend_catalog, load_catalog, validate_catalog,
+)
 
 
 class SemanticDiscoveryTests(unittest.TestCase):
@@ -49,7 +52,7 @@ class SemanticDiscoveryTests(unittest.TestCase):
         for overrides in ({"purpose": "execute"}, {"audience": "public"},
                           {"domain": "plugin"}, {"taxonomy_version": "future"}):
             self.assertEqual([], self.query(**overrides))
-        altered = self.changed(lambda c: c["records"][0].update(restrictions=[]))
+        altered = self.changed(lambda c: c["records"][0]["restrictions"].update(scopes=[]))
         raw = json.dumps(altered).encode()
         self.assertEqual([], self.query(raw=raw, pin=hashlib.sha256(raw).hexdigest()))
 
@@ -62,7 +65,7 @@ class SemanticDiscoveryTests(unittest.TestCase):
 
     def test_required_source_fields_cannot_be_omitted(self):
         for field in ("meaning", "provenance", "restrictions", "uncertainty",
-                      "evidence", "applicability"):
+                      "evidence", "applicability", "ownership"):
             altered = self.changed(lambda c: c["records"][0].pop(field))
             with self.subTest(field=field), self.assertRaises(ValueError):
                 validate_catalog(altered)
@@ -133,6 +136,87 @@ class SemanticDiscoveryTests(unittest.TestCase):
         self.assertEqual("candidate", result["disposition"])
         self.assertEqual("none", result["authority_effect"])
         self.assertEqual("requires_review", result["applicability"])
+
+
+    def scope_query(self, index=0):
+        target = self.catalog["mappings"][index]["target"]
+        return {**{key: target[key] for key in (
+            "domain", "taxonomy_id", "taxonomy_version", "category_id")},
+            "purpose": "semantic-review", "audience": "internal-reviewer"}
+
+    def test_ownership_unknown_and_obligations_preserved(self):
+        result, = self.query()
+        self.assertEqual({"status": "unverified", "refs": []}, result["source"]["ownership"])
+        self.assertEqual(self.catalog["records"][0]["restrictions"]["obligations"],
+                         result["source"]["restrictions"]["obligations"])
+        changed = self.changed(lambda c: c["records"][0]["ownership"].update(status="verified"))
+        with self.assertRaises(ValueError):
+            validate_catalog(changed)
+
+    def test_append_only_version_preserves_historical_meaning(self):
+        successor = dict(self.catalog["records"][0], version="0.2.1",
+                         meaning="A proposed refinement.")
+        updated = extend_catalog(self.raw, trusted_sha256=self.pin, records=[successor])
+        parsed = load_catalog(updated, trusted_sha256=hashlib.sha256(updated).hexdigest())
+        self.assertEqual(self.catalog["records"][0], parsed["records"][0])
+        self.assertEqual(successor, parsed["records"][1])
+        self.assertEqual(self.catalog, load_catalog(self.raw, trusted_sha256=self.pin))
+        with self.assertRaises(ValueError):
+            extend_catalog(self.raw, trusted_sha256=self.pin, records=[self.catalog["records"][0]])
+
+    def test_selective_export_is_independently_readable_and_preserves_scope(self):
+        exported, receipt = export_for_scope(self.raw, trusted_sha256=self.pin, **self.scope_query(1))
+        parsed = load_catalog(exported, trusted_sha256=receipt["export_sha256"])
+        self.assertEqual(self.catalog["records"], parsed["records"])
+        self.assertEqual([self.catalog["mappings"][1]], parsed["mappings"])
+        self.assertEqual(self.pin, receipt["source_catalog_sha256"])
+        self.assertEqual("none", receipt["authority_effect"])
+        self.assertEqual([], self.query(0, raw=exported, pin=receipt["export_sha256"]))
+        self.assertEqual(self.catalog["records"][0], self.query(
+            1, raw=exported, pin=receipt["export_sha256"])[0]["source"])
+
+    def test_denied_export_contains_no_sources_or_mappings(self):
+        exported, receipt = export_for_scope(
+            self.raw, trusted_sha256=self.pin, **dict(self.scope_query(), audience="public"))
+        parsed = load_catalog(exported, trusted_sha256=receipt["export_sha256"])
+        self.assertEqual([], parsed["records"])
+        self.assertEqual([], parsed["mappings"])
+
+    def test_federated_dedup_preserves_all_catalog_pins(self):
+        other = json.dumps(self.catalog, indent=4).encode()
+        other_pin = hashlib.sha256(other).hexdigest()
+        result, = discover_federated([(self.raw, self.pin), (other, other_pin)], **self.scope_query())
+        self.assertEqual(sorted([self.pin, other_pin]), result["catalog_sha256s"])
+        self.assertEqual(self.catalog["records"][0], result["source"])
+        self.assertEqual("none", result["authority_effect"])
+
+    def test_federated_restriction_conflict_holds_even_if_hidden(self):
+        changed = self.changed(lambda c: c["records"][0]["restrictions"].update(scopes=[]))
+        other = json.dumps(changed).encode()
+        with self.assertRaisesRegex(ValueError, "source conflict"):
+            discover_federated([(self.raw, self.pin), (other, hashlib.sha256(other).hexdigest())],
+                               **self.scope_query())
+
+    def test_federated_mapping_conflict_holds(self):
+        changed = self.changed(lambda c: c["mappings"][0].update(relation="incompatible"))
+        other = json.dumps(changed).encode()
+        with self.assertRaisesRegex(ValueError, "mapping conflict"):
+            discover_federated([(self.raw, self.pin), (other, hashlib.sha256(other).hexdigest())],
+                               **self.scope_query())
+
+    def test_composition_is_a_review_candidate_never_authority(self):
+        candidate = self.changed(lambda c: c["mappings"][0].update(relation="composable"))
+        second = dict(candidate["records"][0], object_key="test.second")
+        candidate["records"].append(second)
+        candidate["mappings"].append(dict(candidate["mappings"][0],
+                                          mapping_id="mapping.test.second", object_key="test.second"))
+        raw = json.dumps(candidate).encode()
+        pair, = composition_candidates([(raw, hashlib.sha256(raw).hexdigest())],
+                                       **self.scope_query())
+        self.assertEqual("requires_composition_review", pair["disposition"])
+        self.assertEqual("none", pair["authority_effect"])
+        self.assertEqual(2, len(pair["inputs"]))
+        self.assertEqual([], composition_candidates([(self.raw, self.pin)], **self.scope_query()))
 
 
 if __name__ == "__main__":

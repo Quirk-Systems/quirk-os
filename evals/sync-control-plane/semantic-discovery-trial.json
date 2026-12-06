@@ -15,30 +15,41 @@
       "provenance": [
         "https://github.com/Quirk-Systems/quirk-os/blob/80f53905f793751aa47ed4093d5dd035cab608ff/skills/quirk-semantic-label-foundry/SKILL.md"
       ],
-      "restrictions": [
-        {
-          "domain": "agent",
-          "purpose": "semantic-review",
-          "audience": "internal-reviewer"
-        },
-        {
-          "domain": "application",
-          "purpose": "semantic-review",
-          "audience": "internal-reviewer"
-        },
-        {
-          "domain": "experience",
-          "purpose": "semantic-review",
-          "audience": "internal-reviewer"
-        }
-      ],
+      "restrictions": {
+        "scopes": [
+          {
+            "domain": "agent",
+            "purpose": "semantic-review",
+            "audience": "internal-reviewer"
+          },
+          {
+            "domain": "application",
+            "purpose": "semantic-review",
+            "audience": "internal-reviewer"
+          },
+          {
+            "domain": "experience",
+            "purpose": "semantic-review",
+            "audience": "internal-reviewer"
+          }
+        ],
+        "obligations": [
+          "Labels cannot grant access, deletion, retention, shipping or release authority.",
+          "Uncertain or consequential classifications require human review.",
+          "No publication or productization without independently verified rights."
+        ]
+      },
       "uncertainty": "Documented candidate invariant; runtime admission and cross-domain effectiveness unverified.",
       "evidence": [
         "Pinned source text: invariant and universal stop rule."
       ],
       "applicability": [
         "Classification is descriptive; consequential assignments require human review."
-      ]
+      ],
+      "ownership": {
+        "status": "unverified",
+        "refs": []
+      }
     }
   ],
   "mappings": [

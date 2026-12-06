@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import json
 import re
 
 from .content import strict_json_loads
@@ -17,7 +18,7 @@ DOMAINS = frozenset(("application", "agent", "skill", "plugin", "service",
 RELATIONS = frozenset(("equivalent", "broader", "narrower", "analogous",
                        "composable", "conditional", "incompatible", "unresolved"))
 SOURCE_FIELDS = {"object_key", "version", "origin", "meaning", "provenance",
-                 "restrictions", "uncertainty", "evidence", "applicability"}
+                 "restrictions", "uncertainty", "evidence", "applicability", "ownership"}
 MAPPING_FIELDS = {"mapping_id", "object_key", "source_version", "target",
                   "relation", "rationale", "uncertainty", "conditions", "evidence"}
 TARGET_FIELDS = {"domain", "taxonomy_id", "taxonomy_version", "category_id",
@@ -75,7 +76,15 @@ def validate_catalog(catalog):
         _target(record["origin"])
         for field in ("provenance", "evidence", "applicability"):
             _texts(record[field])
-        scopes = record["restrictions"]
+        ownership = record["ownership"]
+        _shape(ownership, {"status", "refs"})
+        if ownership["status"] not in ("unverified", "asserted", "verified"):
+            raise ValueError("unknown ownership status")
+        _texts(ownership["refs"], required=ownership["status"] != "unverified")
+        restrictions = record["restrictions"]
+        _shape(restrictions, {"scopes", "obligations"})
+        _texts(restrictions["obligations"])
+        scopes = restrictions["scopes"]
         if type(scopes) is not list:
             raise ValueError("invalid restriction scopes")
         seen = set()
@@ -155,7 +164,7 @@ def discover(raw: bytes, *, trusted_sha256: str, domain: str, purpose: str,
                 target["category_id"]) != (domain, taxonomy_id, taxonomy_version, category_id):
             continue
         source = records[(mapping["object_key"], mapping["source_version"])]
-        if context not in source["restrictions"]:
+        if context not in source["restrictions"]["scopes"]:
             continue
         # Return the source snapshot unchanged, not a translated assertion.
         results.append({"source": source, "mapping": mapping,
@@ -165,3 +174,91 @@ def discover(raw: bytes, *, trusted_sha256: str, domain: str, purpose: str,
                         "applicability": "requires_review",
                         "authority_effect": "none"})
     return sorted(results, key=lambda result: result["mapping"]["mapping_id"])
+
+
+def _encode(catalog):
+    validate_catalog(catalog)
+    return json.dumps(catalog, ensure_ascii=False, allow_nan=False,
+                      sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+
+def extend_catalog(raw, *, trusted_sha256, records=(), mappings=()):
+    """Propose an append-only successor, never modify or admit the old catalog."""
+    catalog = load_catalog(raw, trusted_sha256=trusted_sha256)
+    if type(records) not in (list, tuple) or type(mappings) not in (list, tuple):
+        raise ValueError("expected new records and mappings as sequences")
+    catalog["records"].extend(records)
+    catalog["mappings"].extend(mappings)
+    return _encode(catalog)
+
+
+def export_for_scope(raw, *, trusted_sha256, **query):
+    """Return a selective portable bundle and its transfer receipt.
+
+    The trusted host must independently authorize disclosure of the complete
+    selected snapshots and receipt. This function does not redact or publish.
+    Any exported pin must be distributed through a separate trusted channel.
+    """
+    hits = discover(raw, trusted_sha256=trusted_sha256, **query)
+    records = {}
+    mappings = []
+    for hit in hits:
+        source = hit["source"]
+        records[(source["object_key"], source["version"])] = source
+        mappings.append(hit["mapping"])
+    exported = _encode({"schema_version": "semantic-discovery.v1",
+                        "records": list(records.values()), "mappings": mappings})
+    return exported, {"source_catalog_sha256": trusted_sha256,
+                      "export_sha256": hashlib.sha256(exported).hexdigest(),
+                      "scope": dict(query), "mapping_ids": [m["mapping_id"] for m in mappings],
+                      "authority_effect": "none"}
+
+
+def discover_federated(catalogs, **query):
+    """Discover across separately pinned catalogs; conflict is a hold/error.
+
+    Check conflicts before filtering by audience: a permissive catalog must
+    never mask a contradictory restricted snapshot of the same identity.
+    Catalog selection and pin authenticity are the trusted host's job.
+    """
+    records, mappings = {}, {}
+    bindings = {}
+    hits = {}
+    for raw, pin in catalogs:
+        catalog = load_catalog(raw, trusted_sha256=pin)
+        for source in catalog["records"]:
+            key = (source["object_key"], source["version"])
+            if key in records and records[key] != source:
+                raise ValueError("federated source conflict")
+            records[key] = source
+        for mapping in catalog["mappings"]:
+            key = mapping["mapping_id"]
+            target = mapping["target"]
+            binding = (mapping["object_key"], mapping["source_version"]) + tuple(
+                target[k] for k in ("domain", "taxonomy_id", "taxonomy_version", "category_id"))
+            if key in mappings and mappings[key] != mapping:
+                raise ValueError("federated mapping conflict")
+            if binding in bindings and bindings[binding] != key:
+                raise ValueError("federated ambiguous binding")
+            mappings[key] = mapping
+            bindings[binding] = key
+        for result in discover(raw, trusted_sha256=pin, **query):
+            key = result["mapping"]["mapping_id"]
+            if key not in hits:
+                hits[key] = {k: v for k, v in result.items() if k != "catalog_sha256"}
+                hits[key]["catalog_sha256s"] = []
+            if pin not in hits[key]["catalog_sha256s"]:
+                hits[key]["catalog_sha256s"].append(pin)
+    for hit in hits.values():
+        hit["catalog_sha256s"].sort()
+    return [hits[key] for key in sorted(hits)]
+
+
+def composition_candidates(catalogs, **query):
+    """Propose pairwise review, not proof of compatibility or executable plans."""
+    results = [hit for hit in discover_federated(catalogs, **query)
+               if hit["mapping"]["relation"] == "composable"]
+    return [{"inputs": [a, b], "disposition": "requires_composition_review",
+             "authority_effect": "none"}
+            for i, a in enumerate(results) for b in results[i + 1:]
+            if a["source"]["object_key"] != b["source"]["object_key"]]
