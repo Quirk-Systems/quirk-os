@@ -92,7 +92,7 @@ def fingerprint():
 HEX = {'type': 'string', 'pattern': '^[0-9a-f]{64}$'}
 SCHEMA = {'type': 'object', 'additionalProperties': False,
           'required': ['protocol', 'environment', 'revision', 'source', 'results', 'passed', 'elapsed_ms', 'estimated_ceiling_usd', 'observed_at', 'run_id', 'receipt_sha256'],
-          'properties': {'protocol': {'const': 'qre001.synthetic.v1'}, 'environment': {'enum': ['local', 'render']},
+          'properties': {'protocol': {'const': 'qre001.synthetic.v1'}, 'environment': {'enum': ['local', 'workflow']},
                          'revision': {'anyOf': [{'type': 'null'}, {'type': 'string', 'pattern': '^[0-9a-f]{40}$'}]},
                          'source': {'type': 'object', 'required': list(FILES), 'additionalProperties': False, 'properties': {name: HEX for name in FILES}},
                          'results': {'type': 'object', 'required': list(CASES), 'additionalProperties': False, 'properties': {name: {'enum': ['pass', 'fail']} for name in CASES}},
@@ -110,12 +110,13 @@ def validate(receipt):
     VALIDATOR.validate(receipt)
     body = {k: v for k, v in receipt.items() if k != 'receipt_sha256'}
     if (digest(body) != receipt['receipt_sha256'] or receipt['passed'] != all(v == 'pass' for v in receipt['results'].values()) or
-            (receipt['environment'] == 'render' and (not receipt['revision'] or not receipt['run_id'])) or len(encode(receipt)) > MAX_BYTES):
+            (receipt['environment'] == 'workflow' and (not receipt['revision'] or not receipt['run_id'])) or
+            (receipt['environment'] == 'local' and (receipt['revision'] is not None or receipt['run_id'] is not None)) or len(encode(receipt)) > MAX_BYTES):
         raise ValueError('receipt integrity failure')
 
 
 def body(results, elapsed=0, revision=None, run_id=None):
-    return {'protocol': 'qre001.synthetic.v1', 'environment': 'render' if run_id else 'local', 'revision': revision,
+    return {'protocol': 'qre001.synthetic.v1', 'environment': 'workflow' if run_id else 'local', 'revision': revision,
             'source': sources(), 'results': results, 'passed': all(v == 'pass' for v in results.values()),
             'elapsed_ms': elapsed, 'estimated_ceiling_usd': MAX_COST, 'observed_at': datetime.now(timezone.utc).isoformat(), 'run_id': run_id}
 
