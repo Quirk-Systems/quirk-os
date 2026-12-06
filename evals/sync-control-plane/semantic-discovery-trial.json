@@ -1,0 +1,109 @@
+{
+  "schema_version": "semantic-discovery.v1",
+  "records": [
+    {
+      "object_key": "skill.quirk-semantic-label-foundry",
+      "version": "0.2.0",
+      "origin": {
+        "domain": "skill",
+        "taxonomy_id": "quirk-os.skill-family",
+        "taxonomy_version": "0.2.0",
+        "category_id": "perceive",
+        "definition": "A candidate classification and labeling skill."
+      },
+      "meaning": "Labels describe; policies decide.",
+      "provenance": [
+        "https://github.com/Quirk-Systems/quirk-os/blob/80f53905f793751aa47ed4093d5dd035cab608ff/skills/quirk-semantic-label-foundry/SKILL.md"
+      ],
+      "restrictions": [
+        {
+          "domain": "agent",
+          "purpose": "semantic-review",
+          "audience": "internal-reviewer"
+        },
+        {
+          "domain": "application",
+          "purpose": "semantic-review",
+          "audience": "internal-reviewer"
+        },
+        {
+          "domain": "experience",
+          "purpose": "semantic-review",
+          "audience": "internal-reviewer"
+        }
+      ],
+      "uncertainty": "Documented candidate invariant; runtime admission and cross-domain effectiveness unverified.",
+      "evidence": [
+        "Pinned source text: invariant and universal stop rule."
+      ],
+      "applicability": [
+        "Classification is descriptive; consequential assignments require human review."
+      ]
+    }
+  ],
+  "mappings": [
+    {
+      "mapping_id": "mapping.qtax.1",
+      "object_key": "skill.quirk-semantic-label-foundry",
+      "source_version": "0.2.0",
+      "target": {
+        "domain": "agent",
+        "taxonomy_id": "agent-control",
+        "taxonomy_version": "trial-1",
+        "category_id": "label-routing",
+        "definition": "Route descriptions without granting execution."
+      },
+      "relation": "analogous",
+      "rationale": "The destination separates descriptive labels from decision authority.",
+      "uncertainty": "Illustrative mapping; target taxonomy and applicability require human review.",
+      "conditions": [
+        "Use only in a review context; do not execute a protected action."
+      ],
+      "evidence": [
+        "Candidate analogy grounded in the pinned source invariant, not an implemented target adapter."
+      ]
+    },
+    {
+      "mapping_id": "mapping.qtax.2",
+      "object_key": "skill.quirk-semantic-label-foundry",
+      "source_version": "0.2.0",
+      "target": {
+        "domain": "application",
+        "taxonomy_id": "commerce-review",
+        "taxonomy_version": "trial-1",
+        "category_id": "refund-label",
+        "definition": "Classifying refund eligibility is not refund authorization."
+      },
+      "relation": "analogous",
+      "rationale": "The destination separates descriptive labels from decision authority.",
+      "uncertainty": "Illustrative mapping; target taxonomy and applicability require human review.",
+      "conditions": [
+        "Use only in a review context; do not execute a protected action."
+      ],
+      "evidence": [
+        "Candidate analogy grounded in the pinned source invariant, not an implemented target adapter."
+      ]
+    },
+    {
+      "mapping_id": "mapping.qtax.3",
+      "object_key": "skill.quirk-semantic-label-foundry",
+      "source_version": "0.2.0",
+      "target": {
+        "domain": "experience",
+        "taxonomy_id": "arcade-rules",
+        "taxonomy_version": "trial-1",
+        "category_id": "achievement-label",
+        "definition": "An achievement description is not an entitlement grant."
+      },
+      "relation": "analogous",
+      "rationale": "The destination separates descriptive labels from decision authority.",
+      "uncertainty": "Illustrative mapping; target taxonomy and applicability require human review.",
+      "conditions": [
+        "Use only in a review context; do not execute a protected action."
+      ],
+      "evidence": [
+        "Candidate analogy grounded in the pinned source invariant, not an implemented target adapter."
+      ]
+    }
+  ]
+}
