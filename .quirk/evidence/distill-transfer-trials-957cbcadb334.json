@@ -1,0 +1,181 @@
+{
+  "schema_version": "evidence-receipt.v1",
+  "receipt_id": "qreceipt.distill-transfer-trials.957cbcadb334",
+  "repository": "Quirk-Systems/quirk-os",
+  "status": "verified",
+  "subject": {
+    "base_commit": "80f53905f793751aa47ed4093d5dd035cab608ff",
+    "commit": "957cbcadb334f9366b1f2a61d69ff27fcd8ce489",
+    "changed_paths": [
+      ".github/workflows/distill-loop-conformance.yml",
+      "README.md",
+      "docs/distill-loop/README.md",
+      "docs/distill-loop/transfer-trial.md",
+      "examples/distill-loop/transfer-receipt.json",
+      "examples/distill-loop/transfer-revision-probe.json",
+      "examples/distill-loop/transfer-revision-receipt.json",
+      "examples/distill-loop/transfer-seed.json",
+      "examples/distill-loop/transfer-trial.json",
+      "scripts/distill_loop/__main__.py",
+      "scripts/distill_loop/context.py",
+      "scripts/distill_loop/revision_scope.py",
+      "scripts/distill_loop/transfer.py",
+      "scripts/distill_loop/transfer_run.py",
+      "tests/test_distill_revision.py",
+      "tests/test_distill_transfer.py",
+      "tests/test_distill_transfer_cli.py"
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "qclaim.distill-transfer-trials.957cbcadb334",
+      "claim_type": "evidence",
+      "authority_effect": "none",
+      "statement": "An on-disk reviewed fixture supports a deterministic transfer comparison on two synthetic domains and a revision-filter repair on one real manifest pair. Linux ran 92 tests, 91 passed and one Windows-only test skipped. All 34 Distill conformance controls passed. Human outcomes, time savings, admission and deployment remain unverified.",
+      "evidence_paths": [
+        ".github/workflows/distill-loop-conformance.yml",
+        "README.md",
+        "docs/distill-loop/README.md",
+        "docs/distill-loop/transfer-trial.md",
+        "examples/distill-loop/transfer-receipt.json",
+        "examples/distill-loop/transfer-revision-probe.json",
+        "examples/distill-loop/transfer-revision-receipt.json",
+        "examples/distill-loop/transfer-seed.json",
+        "examples/distill-loop/transfer-trial.json",
+        "scripts/distill_loop/__main__.py",
+        "scripts/distill_loop/context.py",
+        "scripts/distill_loop/revision_scope.py",
+        "scripts/distill_loop/transfer.py",
+        "scripts/distill_loop/transfer_run.py",
+        "tests/test_distill_revision.py",
+        "tests/test_distill_transfer.py",
+        "tests/test_distill_transfer_cli.py"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "path": ".github/workflows/distill-loop-conformance.yml",
+      "state": "present",
+      "git_blob": "ca1635cdb78603fb7db607919fd0e09ab391a75a",
+      "sha256": "sha256:3492fbba9bc1fea76414ed4849e7f87f6a6c70eed6d9777da557391f836b51e1"
+    },
+    {
+      "path": "README.md",
+      "state": "present",
+      "git_blob": "b1631142785020620d32cc128381cc08ffc91091",
+      "sha256": "sha256:3f5708ac69186f68aacae698ddbcb54d294dd620617c1de54de05cc88a2f20b7"
+    },
+    {
+      "path": "docs/distill-loop/README.md",
+      "state": "present",
+      "git_blob": "e3bcb75508577eca4bd950fc82cb62af23d8f4da",
+      "sha256": "sha256:464a0f3ac7c50352a2a863877593d7c4dcaee46fb9e99598eceb11a14a353bee"
+    },
+    {
+      "path": "docs/distill-loop/transfer-trial.md",
+      "state": "present",
+      "git_blob": "47c064c5871f30df88bf3557589929c015923ab0",
+      "sha256": "sha256:1acec6632d00c771b1d912d58531f137c999e12b2431c03aa1959f656882769a"
+    },
+    {
+      "path": "examples/distill-loop/transfer-receipt.json",
+      "state": "present",
+      "git_blob": "6e3b9265ac85dc31caa983e6fd8426b0b5deb8c5",
+      "sha256": "sha256:f75e58f698e11d5a5a382aabb95296b0aeecb68247ada452099a08ab54f71ff0"
+    },
+    {
+      "path": "examples/distill-loop/transfer-revision-probe.json",
+      "state": "present",
+      "git_blob": "923ae130b8afa994f3cafd3051f502b11fb117e4",
+      "sha256": "sha256:8bd610331b260104aaf0b7d494b07d71ba15b047f2a8bf0c2772f7125a45d819"
+    },
+    {
+      "path": "examples/distill-loop/transfer-revision-receipt.json",
+      "state": "present",
+      "git_blob": "49ed33b77626e4785af90b2c5a64bcb43f1c8a1b",
+      "sha256": "sha256:efb2f4ad655f43e95e5372a29d674830181ab09a1d925e31bec90eb6a9c911be"
+    },
+    {
+      "path": "examples/distill-loop/transfer-seed.json",
+      "state": "present",
+      "git_blob": "db8394a569f5556d192a142431e70057907f3193",
+      "sha256": "sha256:c86886ed6591b56d278e023916d34ab98a9a9201abdb44e704b1e0f7757a1a81"
+    },
+    {
+      "path": "examples/distill-loop/transfer-trial.json",
+      "state": "present",
+      "git_blob": "1349a96b296524acb8c9c656ffef207ee13ee0c5",
+      "sha256": "sha256:99abe159f92952e2b172f108d5475d153625430b1c29685cdda72c9ec99890b1"
+    },
+    {
+      "path": "scripts/distill_loop/__main__.py",
+      "state": "present",
+      "git_blob": "a745762d4a2f2e77fee732f70a1cd10d044d1419",
+      "sha256": "sha256:cbe907b8bf24e95f7ff578b56b9abc343334ed3b65c19d87e656a4450cdf8713"
+    },
+    {
+      "path": "scripts/distill_loop/context.py",
+      "state": "present",
+      "git_blob": "792c3a6355a9b5c61a8f997abd2c1185e037c20e",
+      "sha256": "sha256:371cd152818815bf4618a92dc2483556240cde54fca31ced13084add3b13dd90"
+    },
+    {
+      "path": "scripts/distill_loop/revision_scope.py",
+      "state": "present",
+      "git_blob": "d5591663d0c5e9b7a26429e2516fec1031f26b66",
+      "sha256": "sha256:a1da66d682c715f069be6092ef5b8edbc911f14e1d838e34477f7ba746c88452"
+    },
+    {
+      "path": "scripts/distill_loop/transfer.py",
+      "state": "present",
+      "git_blob": "7f6a1239614f164adcd093c9a5e09fde8f529387",
+      "sha256": "sha256:6f23ab29bb3a2b477572d2849b6a1fef21a824ec9f68894b581f684dc5d6e85a"
+    },
+    {
+      "path": "scripts/distill_loop/transfer_run.py",
+      "state": "present",
+      "git_blob": "58d279f97afb5bbbb1161b9ccc4a9e481212ec3f",
+      "sha256": "sha256:91a96c02d5bf5e0dd0676ca271f8a3c9a15c9e7a4a7d89bc34e4847ee3708712"
+    },
+    {
+      "path": "tests/test_distill_revision.py",
+      "state": "present",
+      "git_blob": "ac5837c13ff8869f096de0004404e9fd9c2a85b6",
+      "sha256": "sha256:215956f195b8e8d0dc06c87f22cecc31d54cb5fdbc0139dd22c929a4f9c98fcb"
+    },
+    {
+      "path": "tests/test_distill_transfer.py",
+      "state": "present",
+      "git_blob": "c40278da8e2a8d3cd4a0eef392b8065fcb69f4df",
+      "sha256": "sha256:312262b75d24fddc95d7305ae38222b3f4514c95e4ddabbce76947ad99ec1ebf"
+    },
+    {
+      "path": "tests/test_distill_transfer_cli.py",
+      "state": "present",
+      "git_blob": "c5a0a8468e9cf79726fefa26dbf2270335b64932",
+      "sha256": "sha256:d4fe53b2fa6ba1ea95d7e26a470fcccb4f471ea5986813bf756b1c641dad50ee"
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "python -m unittest discover -s tests -p 'test_distill*.py' -v",
+        "result": "pass",
+        "exit_code": 0
+      },
+      {
+        "command": "PYTHONPATH=scripts python scripts/validate_distill_loop.py --repo . --require-pass",
+        "result": "pass",
+        "exit_code": 0
+      }
+    ],
+    "verified_at": "2026-12-06T08:12:30Z"
+  },
+  "authority": {
+    "admission_effect": "none",
+    "authority_ref": null
+  },
+  "correction": null,
+  "receipt_sha256": "sha256:ac47d410b5c5fad59fa8de970f8c6830c826b47016aba799698acc961dd26467"
+}
