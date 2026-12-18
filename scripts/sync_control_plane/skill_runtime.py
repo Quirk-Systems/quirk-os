@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import math
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
@@ -354,7 +355,12 @@ def resolve_model_visible_tools(
     if errors:
         return {"resolved": False, "manifest_key": None, "tools": [], "errors": errors}
     if runtime_manifest.get("status") != "active":
-        errors.append("model tool adapter rejects non-active runtime manifest")
+        return {
+            "resolved": False,
+            "manifest_key": runtime_manifest.get("manifest_key"),
+            "tools": [],
+            "errors": ["model tool adapter rejects non-active runtime manifest"],
+        }
     errors.extend(validate_manifest_admission(
         runtime_manifest, verifier=verifier, context=context, approval_registry=approval_registry,
     ))
@@ -479,8 +485,14 @@ def build_model_tool_request_receipt(
         raise ValueError(f"unknown model request metrics: {', '.join(sorted(unknown))}")
     normalized = {name: observed.get(name) for name in metric_names}
     for name, value in normalized.items():
-        if value is not None and (isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0):
+        if value is not None and (
+            isinstance(value, bool) or not isinstance(value, (int, float))
+            or (isinstance(value, float) and not math.isfinite(value)) or value < 0
+        ):
             raise ValueError(f"metric {name} must be a non-negative number or null")
+        if (name in ("input_tokens", "output_tokens", "latency_ms")
+                and isinstance(value, float) and not value.is_integer()):
+            raise ValueError(f"metric {name} must be an integer or null")
 
     known_count = sum(value is not None for value in normalized.values())
     state = "not_observed" if known_count == 0 else "observed" if known_count == len(normalized) else "partial"

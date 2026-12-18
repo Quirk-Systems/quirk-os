@@ -219,6 +219,30 @@ class ModelToolAdapterTests(unittest.TestCase):
         self.assertEqual([], resolved["tools"])
         self.assertIn("model tool adapter rejects non-active runtime manifest", resolved["errors"])
 
+    def test_non_active_manifests_without_admission_deny_both_paths(self):
+        for status in ("candidate", "paused", "superseded", "revoked"):
+            for admission in ("missing", "null"):
+                with self.subTest(status=status, admission=admission):
+                    manifest = copy.deepcopy(self.fixture["manifest"])
+                    manifest["status"] = manifest["requested_status"] = status
+                    if admission == "missing":
+                        del manifest["admission"]
+                    else:
+                        manifest["admission"] = None
+                    self.assertEqual([], list(Draft202012Validator(
+                        self.runtime_schema, format_checker=FormatChecker()
+                    ).iter_errors(manifest)))
+                    grant = copy.deepcopy(self.grant)
+                    grant["runtime_manifest_sha256"] = projection_digest(manifest)
+                    self.authoritative = copy.deepcopy(grant)
+                    reason = "model tool adapter rejects non-active runtime manifest"
+                    self.assert_denied(self.resolve(manifest, grant=grant), reason)
+                    context = self.context()
+                    context["grant"] = grant
+                    with self.assertRaisesRegex(ValueError, reason):
+                        serialize_model_request(manifest, self.registry, model="proof",
+                                                messages=self.fixture["messages"], **context)
+
     def test_unknown_or_forbidden_action_fails_closed(self) -> None:
         forged = copy.deepcopy(self.fixture["manifest"])
         forged["tools"][0]["allowed_actions"].append("not_registered")
@@ -384,6 +408,37 @@ class ModelToolAdapterTests(unittest.TestCase):
         errors = list(Draft202012Validator(self.receipt_schema, format_checker=FormatChecker()).iter_errors(observed))
         self.assertEqual([], errors)
         self.assertEqual(pending["request_sha256"], observed["request_sha256"])
+
+    def test_receipt_metrics_reject_nonfinite_and_fractional_integer_fields(self):
+        request = serialize_model_request(
+            self.fixture["manifest"], self.registry, model="proof",
+            messages=self.fixture["messages"], **self.context(),
+        )
+        metric_names = ("input_tokens", "output_tokens", "cash_cost_usd", "latency_ms",
+                        "human_effort_minutes", "updater_upkeep_minutes")
+        for name in metric_names:
+            for value in (float("nan"), float("inf"), float("-inf"), True, -1):
+                with self.subTest(name=name, value=value):
+                    with self.assertRaises(ValueError):
+                        build_model_tool_request_receipt(
+                            request, receipt_id="receipt.test", serialized_at="2026-09-25T00:00:00Z",
+                            metrics={name: value},
+                        )
+        for name in ("input_tokens", "output_tokens", "latency_ms"):
+            with self.subTest(name=name):
+                with self.assertRaises(ValueError):
+                    build_model_tool_request_receipt(
+                        request, receipt_id="receipt.test", serialized_at="2026-09-25T00:00:00Z",
+                        metrics={name: 1.5},
+                    )
+        receipt = build_model_tool_request_receipt(
+            request, receipt_id="receipt.test", serialized_at="2026-09-25T00:00:00Z",
+            metrics={"input_tokens": 1.0, "output_tokens": 10**400, "latency_ms": 0,
+                     "cash_cost_usd": 0.1, "human_effort_minutes": 1.5,
+                     "updater_upkeep_minutes": 0.25},
+        )
+        self.assertEqual([], list(Draft202012Validator(self.receipt_schema).iter_errors(receipt)))
+        json.dumps(receipt, allow_nan=False)
 
 
 if __name__ == "__main__":
