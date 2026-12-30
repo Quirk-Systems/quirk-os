@@ -107,6 +107,26 @@ class CompletionTransitions(unittest.TestCase):
                 with self.subTest(value=value), self.assertRaisesRegex(ValueError, "invalid grader"):
                     compare(*pair)
 
+    def test_closed_report_and_row_shapes_on_either_side(self):
+        a = run()
+        for change in (
+            lambda b: b.update(unexpected=True),
+            lambda b: b.pop("fixture_sha256"),
+            lambda b: b.update(rows=None),
+            lambda b: b["rows"].__setitem__(0, None),
+            lambda b: b["rows"][-1].update(unexpected=True),
+            lambda b: b["rows"][0].pop("reasons"),
+            lambda b: b["rows"][0].update(id=[]),
+            lambda b: b["rows"][0].update(reasons="invalid"),
+            lambda b: b["rows"][0].update(reasons=[False]),
+        ):
+            b = deepcopy(a)
+            b["grader_sha256"] = digest("other test grader")
+            change(b)
+            for pair in [(a, b), (b, a)]:
+                with self.subTest(change=change), self.assertRaisesRegex(ValueError, "structure"):
+                    compare(*pair)
+
     def test_report_roundtrip(self):
         a = run()
         b = json.loads(json.dumps(a, allow_nan=False))

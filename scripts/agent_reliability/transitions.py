@@ -126,8 +126,19 @@ def compare(before, after):
 
     cases = controls()
 
+    report_fields = {"provenance", "authority_effect", "live_observations", "fixture_sha256",
+                     "controls_sha256", "grader_sha256", "false_accepts", "false_rejects", "rows"}
+    row_fields = {"id", "input_sha256", "expected", "observed", "reasons"}
+
     def index(report):
+        if set(report) != report_fields or not isinstance(report["rows"], list):
+            raise ValueError("invalid report structure")
         rows = report["rows"]
+        for row in rows:
+            if (not isinstance(row, dict) or set(row) != row_fields or not isinstance(row["id"], str)
+                    or not isinstance(row["reasons"], list)
+                    or any(not isinstance(reason, str) for reason in row["reasons"])):
+                raise ValueError("invalid row structure")
         lookup = {r["id"]: r for r in rows}
         if (report["controls_sha256"] != digest(cases) or report["fixture_sha256"] != FIXTURE_HASH
                 or report["provenance"] != "synthetic_completion_controls"

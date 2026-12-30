@@ -63,3 +63,7 @@ sample, error-rate estimate, authenticated validator, digest verification
 against an external source, live agent run or authority grant. Prior receipts
 and fixture bytes stay intact. Revert the code and tests together to reverse
 the change. Keep the historical evidence.
+
+Reports and individual rows have closed field sets. Extra or missing fields
+invalidate a comparison on either side. Reasons must be a list of strings.
+The comparator checks their shape only. It cannot authenticate an explanation.
