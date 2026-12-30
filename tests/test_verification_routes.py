@@ -89,6 +89,21 @@ class VerificationRoutesTests(unittest.TestCase):
                 self.assertNotIn("SECRET", run.stderr)
                 self.assertNotIn("Traceback", run.stderr)
 
+    def test_cli_rejects_overflowing_numbers_in_both_modes(self):
+        case = next(f["case"] for f in fixtures()["completion"] if f["expected"] is True)
+        evaluation = {"kind": "completion", "case": dict(case, trajectory_valid="NUMBER")}
+        looped = {"goal_id": "goal", "round_limit": 3,
+                  "observations": [{"evaluation": evaluation, "mutation_id": "baseline"}]}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "case.json"
+            for flags, payload in (([], evaluation), (["--loop"], looped)):
+                for number, expected in (("1e999", 2), ("-1e999", 2), ("1.5", 1)):
+                    with self.subTest(flags=flags, number=number):
+                        path.write_text(json.dumps(payload).replace('"NUMBER"', number))
+                        run = subprocess.run([sys.executable, "scripts/route_agent_verification.py", *flags, str(path)], cwd=ROOT, capture_output=True, text=True)
+                        self.assertEqual(expected, run.returncode)
+                        self.assertNotIn("Traceback", run.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

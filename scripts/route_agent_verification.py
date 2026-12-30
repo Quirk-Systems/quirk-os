@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -13,6 +14,14 @@ MAX_INPUT_BYTES = 1024 * 1024
 
 def reject_constant(value):
     raise ValueError("nonfinite JSON number")
+
+
+def finite_float(value):
+    """Reject numbers such as 1e999, which parse to infinity."""
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError("nonfinite JSON number")
+    return number
 
 
 def unique_object(pairs):
@@ -34,7 +43,8 @@ def main():
             raw = handle.read(MAX_INPUT_BYTES + 1)
         if len(raw) > MAX_INPUT_BYTES:
             raise ValueError("input exceeds byte budget")
-        payload = json.loads(raw, parse_constant=reject_constant, object_pairs_hook=unique_object)
+        payload = json.loads(raw, parse_constant=reject_constant, parse_float=finite_float,
+                             object_pairs_hook=unique_object)
         report = plan_loop(payload) if args.loop else evaluate_with_routes(payload)
     except (OSError, ValueError, TypeError, RecursionError):
         # Do not expose input fragments, sensitive path text or parser messages.

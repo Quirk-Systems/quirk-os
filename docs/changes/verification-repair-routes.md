@@ -76,7 +76,7 @@ python scripts/route_agent_verification.py /tmp/quirk-verification-case.json
 ```
 
 Exit 0 means `CANDIDATE_ONLY`, 1 means `BLOCKED`, and 2 means `INVALID_INPUT`.
-Invalid JSON, duplicate fields, nonfinite numbers and input over 1 MiB return a
+Invalid JSON, duplicate fields, nonfinite or overflowing numbers and input over 1 MiB return a
 generic error without echoing parser fragments. Invalid envelopes cannot import
 an approval or verdict. Output omits source-case text and provider receipt
 payloads. This is minimization, not a general credential detector.
