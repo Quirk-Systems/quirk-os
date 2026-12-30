@@ -9,6 +9,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from agent_reliability import pack
@@ -114,6 +115,15 @@ def run():
 
 def compare(before, after):
     """Reject any partial or unmatched comparison, even with equal totals."""
+    identities = []
+    for report in (before, after):
+        value = report.get("grader_sha256") if isinstance(report, dict) else None
+        if not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value):
+            raise ValueError("invalid grader identity")
+        identities.append(value)
+    if identities[0] == identities[1]:
+        raise ValueError("comparison requires distinct grader revisions")
+
     cases = controls()
 
     def index(report):

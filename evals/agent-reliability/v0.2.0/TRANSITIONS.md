@@ -22,10 +22,21 @@ import json
 from pathlib import Path
 from agent_reliability.transitions import compare
 before, after = (json.loads(Path(p).read_text()) for p in ("before.json", "after.json"))
+from hashlib import sha256
+for report, root in ((before, Path("../before-completion")), (after, Path("."))):
+    actual = sha256((root / "scripts/agent_reliability/pack.py").read_bytes()).hexdigest()
+    if report.get("grader_sha256") != actual:
+        raise SystemExit("report does not match its checkout")
 print(json.dumps(compare(before, after), indent=2))
 PY
 python3 -B -m unittest discover -s tests -p test_completion_transitions.py -q
 ```
+
+The comparison rejects missing, malformed or identical grader digests. This
+catches importing one implementation twice. Different digests do not establish
+that the reports are authentic or correctly ordered. Check both against trusted
+checkout bytes as above. For repeatability of a single grader use the audit
+or compare the raw reports for equality.
 
 ## What counts
 

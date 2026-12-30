@@ -68,6 +68,7 @@ class CompletionTransitions(unittest.TestCase):
     def test_equal_totals_can_hide_a_regression(self):
         a = run()
         b = deepcopy(a)
+        b["grader_sha256"] = digest("other test grader")
         a["rows"][1]["observed"] = True
         b["rows"][4]["observed"] = True
         a["false_accepts"] = b["false_accepts"] = 1
@@ -91,13 +92,28 @@ class CompletionTransitions(unittest.TestCase):
             lambda b: b.update(controls_sha256="changed"),
         ):
             b = deepcopy(a)
+            b["grader_sha256"] = digest("other test grader")
             change(b)
             with self.assertRaises(ValueError):
                 compare(a, b)
 
+    def test_missing_or_malformed_grader_identity_on_either_side(self):
+        a = run()
+        for value in [None, True, 2, {}, [], "", "0"*63, "0"*65, "z"*64, "A"*64, "f"*63+"\n"]:
+            b = dict(a, grader_sha256=value)
+            if value is None:
+                del b["grader_sha256"]
+            for pair in [(a, b), (b, a)]:
+                with self.subTest(value=value), self.assertRaisesRegex(ValueError, "invalid grader"):
+                    compare(*pair)
+
     def test_report_roundtrip(self):
         a = run()
         b = json.loads(json.dumps(a, allow_nan=False))
+        self.assertEqual(a, b)
+        with self.assertRaisesRegex(ValueError, "distinct"):
+            compare(a, b)
+        b["grader_sha256"] = digest("different implementation, same decisions")
         self.assertEqual(99, compare(a, b)["retained"])
         self.assertEqual((0, 0), (a["false_accepts"], a["false_rejects"]))
 
