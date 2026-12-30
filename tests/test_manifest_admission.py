@@ -194,6 +194,21 @@ class ContentHashTests(unittest.TestCase):
 
 
 class ApprovalCrossingTests(unittest.TestCase):
+    def test_verify_reports_file_error_then_recovers(self):
+        from unittest.mock import patch
+        manifest, subject, context, reader, verifier = scenario()
+        endpoints = [key for key in reader.data if '/contents/' in key]
+        self.assertTrue(endpoints)
+        for endpoint in endpoints:
+            with self.subTest(endpoint=endpoint):
+                with patch.dict(reader.data, {endpoint: [reader.data[endpoint]]}):
+                    with self.assertRaisesRegex(ApprovalError, '^source must be a regular file$'):
+                        verifier.verify(manifest, context)
+                self.assertEqual(reader.calls[-1], endpoint)
+                verified = verifier.verify(manifest, context)
+                self.assertEqual(verified['subject'], subject)
+                self.assertEqual(verified['authority_effect'], 'none')
+
     def test_exact_scoped_review_prepares_projection_without_mutating_candidate(self):
         candidate, _, context, reader, verifier = scenario()
         before = copy.deepcopy(candidate)

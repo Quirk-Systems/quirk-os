@@ -127,7 +127,7 @@ class GitHubAPI:
         if not re.fullmatch(r"[a-zA-Z0-9_./-]+\.json", path) or ".." in path.split("/"):
             raise ValueError("unsafe subject path")
         file = self.get("contents/" + quote(path, safe="/") + "?ref=" + commit)
-        if file.get("type") != "file" or file.get("encoding") != "base64":
+        if not isinstance(file, dict) or file.get("type") != "file" or file.get("encoding") != "base64":
             raise ValueError("GitHub document is not an inline file")
         return strict_json(base64.b64decode(file["content"], validate=False))
 

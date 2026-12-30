@@ -1,3 +1,4 @@
+import base64
 import copy
 import json
 import unittest
@@ -43,7 +44,70 @@ class FixtureAPI:
         return copy.deepcopy(self.request if path.startswith('.quirk/') else self.subject)
 
 
+GRANT = 'grant.manifest.valid'
+REQUEST = f'.quirk/approval-requests/{GRANT}.json'
+
+
+class ContentsAPI(GitHubAPI):
+    """Use the real document decoder with the existing synthetic review."""
+
+    def __init__(self):
+        self.fixture = FixtureAPI()
+        self.directory = None
+        self.documents = {REQUEST: self.fixture.request,
+                          self.fixture.request['subject_path']: self.fixture.subject}
+
+    def get(self, path):
+        if not path.startswith('contents/'):
+            return self.fixture.get(path)
+        name, revision = path[len('contents/'):].split('?ref=')
+        if revision != SHA:
+            raise AssertionError('unexpected revision')
+        raw = json.dumps(self.documents[name]).encode()
+        file = dict(type='file', encoding='base64', content=base64.b64encode(raw).decode())
+        # Even a single valid-looking child cannot stand in for the requested file.
+        return [file] if name == self.directory else file
+
+
 class ApprovalTests(unittest.TestCase):
+    def test_directory_neither_refreshes_nor_revokes_then_file_recovers(self):
+        api = ContentsAPI()
+        for name in api.documents:
+            with self.subTest(path=name):
+                connection, cursor = self.refresh_fixture()
+                api.directory = name
+                with self.assertRaisesRegex(ValueError, '^GitHub document is not an inline file$') as error:
+                    refresh(connection, api, GRANT, now=NOW)
+                self.assertIs(type(error.exception), ValueError)
+                self.assertEqual(cursor.execute.call_count, 2)
+                for call in cursor.execute.call_args_list:
+                    self.assertTrue(call.args[0].startswith('select '))
+                cursor.fetchone.side_effect = [('quirk_approval_ingestor',), (141, REQUEST, SHA, 1, None)]
+                api.directory = None
+                self.assertTrue(refresh(connection, api, GRANT, now=NOW))
+                self.assertEqual(cursor.execute.call_count, 5)
+                self.assertIn('set verified_at=', cursor.execute.call_args.args[0])
+
+    def test_directory_stops_ingest_before_database_access(self):
+        api = ContentsAPI()
+        for name in api.documents:
+            with self.subTest(path=name):
+                connection = MagicMock()
+                api.directory = name
+                with self.assertRaisesRegex(ValueError, '^GitHub document is not an inline file$') as error:
+                    ingest(connection, api, 141, REQUEST, now=NOW)
+                self.assertIs(type(error.exception), ValueError)
+                connection.cursor.assert_not_called()
+
+    def test_later_withdrawal_in_review_list_still_revokes(self):
+        api = ContentsAPI()
+        api.fixture.reviews.append(dict(api.fixture.review, id=2, state='CHANGES_REQUESTED',
+                                        submitted_at='2026-10-06T03:40:00Z'))
+        connection, cursor = self.refresh_fixture()
+        self.assertFalse(refresh(connection, api, GRANT, now=NOW))
+        self.assertEqual(cursor.execute.call_count, 3)
+        self.assertIn('set revoked_at=', cursor.execute.call_args.args[0])
+
     def verify(self, api):
         return verified_record(api, 141, '.quirk/approval-requests/grant.manifest.valid.json', now=NOW)
 
