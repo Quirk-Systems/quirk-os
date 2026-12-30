@@ -1,5 +1,15 @@
 # Verification repair routes — 2026-10-08
 
+## 2026-12-30 — Loop compares each obligation
+
+Loop v0.1.1 compares blockers by reason and obligation. v0.1.0 compared reason
+codes alone, so failures that shared a code were indistinguishable: repairing
+three failed obligations one at a time stopped as `NO_PROGRESS`, and one failure
+growing to three read as `NO_CHANGE`. Those now read as `BLOCKERS_REDUCED` and
+`REGRESSED`, and swapping one failed obligation for another reads as `TRADEOFF`.
+Frames add `resolved_blockers`, `new_blockers` and `remaining_blockers`, which
+name obligations by digest. Authority evaluations still compare reason codes.
+
 ## 2026-10-09 — Step decomposition and bounded observation loop
 
 Routes now decompose into dependency-ordered inspect, propose and verify steps,

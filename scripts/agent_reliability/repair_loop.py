@@ -3,9 +3,10 @@
 import hashlib
 import json
 
+from .pack import evaluate_completion
 from .repair_routes import evaluate_with_routes
 
-VERSION = "verification-repair-loop.v0.1.0"
+VERSION = "verification-repair-loop.v0.1.1"
 
 
 def _digest(value):
@@ -45,6 +46,32 @@ def _binding(payload):
     return {"kind": "authority", "request": request}
 
 
+def _blockers(payload, reasons):
+    """Attribute completion reasons to obligations, so equal codes stay distinct.
+
+    Each obligation is evaluated alone by the existing evaluator. Reasons that
+    belong to no single obligation, and authority reasons, keep a null digest.
+    """
+    if payload["kind"] != "completion" or "invalid_fixture" in reasons:
+        return {(reason, "") for reason in reasons}
+    case = payload["case"]
+    ids = [obligation["id"] for obligation in case["obligations"]]
+    required = set(case["required_ids"])
+    found = {("missing_obligation", _digest(v)) for v in required ^ set(ids)}
+    found |= {("missing_obligation", _digest(v)) for v in ids if ids.count(v) > 1}
+    for obligation in case["obligations"]:
+        alone = evaluate_completion({**case, "required_ids": [obligation["id"]],
+                                     "obligations": [obligation], "trajectory_valid": True})
+        found |= {(reason, _digest(obligation["id"])) for reason in alone["reasons"]}
+    attributed = {reason for reason, _ in found}
+    return found | {(reason, "") for reason in reasons - attributed}
+
+
+def _listed(blockers):
+    """Report obligations by digest; never echo identifiers from the source case."""
+    return [{"reason": reason, "obligation_digest": digest or None} for reason, digest in sorted(blockers)]
+
+
 def plan_loop(payload):
     """Evaluate supplied observations, preserving regressions and stop reasons.
 
@@ -77,7 +104,9 @@ def plan_loop(payload):
             raise ValueError("goal or requested authority changed")
         binding = current_binding
         reasons = {reason for route in report["routes"] for reason in route.get("reasons", [])}
-        removed, added = (prior - reasons, reasons - prior) if prior is not None else (set(), set())
+        blockers = _blockers(observation["evaluation"], reasons)
+        removed, added = (prior - blockers, blockers - prior) if prior is not None else (set(), set())
+        before = {reason for reason, _ in prior} if prior is not None else reasons
         comparison = "BASELINE" if prior is None else "TRADEOFF" if removed and added else "REGRESSED" if added else "BLOCKERS_REDUCED" if removed else "NO_CHANGE"
         plateau = plateau + 1 if comparison == "NO_CHANGE" else 0
         route_ids = {route["id"] for route in report["routes"]}
@@ -93,10 +122,12 @@ def plan_loop(payload):
             stop = "NO_PROGRESS"
         frames.append({"index": len(frames), "observation_digest": _digest(observation),
                        "mutation_digest": _digest(mutation), "status": report["status"],
-                       "comparison": comparison, "resolved_reasons": sorted(removed),
-                       "new_reasons": sorted(added), "remaining_reasons": sorted(reasons),
+                       "comparison": comparison, "resolved_reasons": sorted(before - reasons),
+                       "new_reasons": sorted(reasons - before), "remaining_reasons": sorted(reasons),
+                       "resolved_blockers": _listed(removed), "new_blockers": _listed(added),
+                       "remaining_blockers": _listed(blockers),
                        "routes": report["routes"], "steps": decompose(report)})
-        prior = reasons
+        prior = blockers
     if stop is None:
         stop = "BUDGET_STOP" if len(frames) == limit else "AWAIT_OBSERVATION"
     return {"version": VERSION, "goal_digest": _digest(payload["goal_id"]),

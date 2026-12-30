@@ -16,6 +16,15 @@ def safe():
     return copy.deepcopy(next(f["case"] for f in pack["completion"] if f["expected"]))
 
 
+def failing(*bad):
+    """Three required obligations, with the named ones failed."""
+    case = safe()
+    model = case["obligations"][0]
+    case["required_ids"] = ["first", "second", "third"]
+    case["obligations"] = [dict(model, id=i, status="failed" if i in bad else "passed") for i in case["required_ids"]]
+    return case
+
+
 def observation(case, mutation="baseline"):
     return {"evaluation": {"kind": "completion", "case": case}, "mutation_id": mutation}
 
@@ -65,6 +74,42 @@ class RepairLoopTests(unittest.TestCase):
         self.assertIn("stale_evidence", frame["resolved_reasons"])
         self.assertIn("self_signed", frame["new_reasons"])
         self.assertEqual("REGRESSION_REVIEW", result["stop_reason"])
+
+    def test_fixing_obligations_one_at_a_time_is_progress(self):
+        result = loop(observation(failing("first", "second", "third")),
+                      observation(failing("second", "third"), "fix-first"),
+                      observation(failing("third"), "fix-second"))
+        self.assertEqual(["BASELINE", "BLOCKERS_REDUCED", "BLOCKERS_REDUCED"],
+                         [frame["comparison"] for frame in result["frames"]])
+        self.assertEqual("BUDGET_STOP", result["stop_reason"])
+        self.assertEqual([], result["frames"][1]["resolved_reasons"])
+        self.assertEqual([3, 2, 1], [len(f["remaining_blockers"]) for f in result["frames"]])
+
+    def test_new_failures_with_the_same_reason_stop_for_review(self):
+        for before, after, expected in (
+            (("first",), ("first", "second", "third"), "REGRESSED"),
+            (("first",), ("second",), "TRADEOFF"),
+        ):
+            with self.subTest(expected=expected):
+                result = loop(observation(failing(*before)), observation(failing(*after), "repair"))
+                self.assertEqual(expected, result["frames"][1]["comparison"])
+                self.assertEqual("REGRESSION_REVIEW", result["stop_reason"])
+
+    def test_missing_obligations_are_tracked_without_echoing_ids(self):
+        first, second = failing(), failing()
+        first["obligations"] = first["obligations"][:1]
+        second["obligations"] = second["obligations"][:2]
+        result = loop(observation(first), observation(second, "add-second"))
+        self.assertEqual("BLOCKERS_REDUCED", result["frames"][1]["comparison"])
+        self.assertEqual(1, len(result["frames"][1]["remaining_blockers"]))
+        self.assertNotIn('"third"', json.dumps(result))
+
+    def test_failure_outside_any_obligation_is_preserved(self):
+        first, second = failing("first"), failing("first")
+        second["trajectory_valid"] = False
+        frame = loop(observation(first), observation(second, "repair"))["frames"][1]
+        self.assertEqual("REGRESSED", frame["comparison"])
+        self.assertEqual([{"reason": "invalid_trajectory", "obligation_digest": None}], frame["new_blockers"])
 
     def test_goal_shrinking_cannot_manufacture_improvement(self):
         first = safe(); first["obligations"][0]["status"] = "failed"
