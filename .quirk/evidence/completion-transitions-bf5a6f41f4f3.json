@@ -1,0 +1,120 @@
+{
+  "schema_version": "evidence-receipt.v1",
+  "receipt_id": "qreceipt.completion-transitions.bf5a6f41f4f3",
+  "repository": "Quirk-Systems/quirk-os",
+  "status": "verified",
+  "subject": {
+    "base_commit": "80f53905f793751aa47ed4093d5dd035cab608ff",
+    "commit": "bf5a6f41f4f378101ace21741593376b666475cc",
+    "changed_paths": [
+      "evals/agent-reliability/v0.2.0/README.md",
+      "evals/agent-reliability/v0.2.0/TRANSITIONS.md",
+      "scripts/agent_reliability/pack.py",
+      "scripts/agent_reliability/transitions.py",
+      "tests/test_completion_transitions.py"
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "qclaim.completion-transitions.bf5a6f41f4f3",
+      "claim_type": "evidence",
+      "authority_effect": "none",
+      "statement": "Author-run local checks against bf5a6f41f4f378101ace21741593376b666475cc with dependencies from requirements-evals.txt. One driver, 99 synthetic inputs per grader, controls SHA-256 c84c40e6cc4bbd7b311041e890ba578a040574bfc6d69cf269fd4c1dddd9bd30. Baseline 80f53905f793751aa47ed4093d5dd035cab608ff returned expected exit 1 with 18 false acceptances of 33 challenges. Candidate returned 0 with no false acceptances. Both retained 66 of 66 valid controls. 18 decisions repaired, 81 retained, zero regressions. The repeated grader audit made 594 calls. Nine focused tests passed. Full discovery ran 469 tests with 468 passes and one Windows-only lock test skipped on Linux. Six real-task references executed with zero authenticated accepted pairs. Sixteen existing Golden admission holds remain. Synthetic diagnostic cases only. No live model, independent approval, runtime, hosted check or release claim.",
+      "evidence_paths": [
+        "evals/agent-reliability/v0.2.0/README.md",
+        "evals/agent-reliability/v0.2.0/TRANSITIONS.md",
+        "scripts/agent_reliability/pack.py",
+        "scripts/agent_reliability/transitions.py",
+        "tests/test_completion_transitions.py"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "evals/agent-reliability/v0.2.0/README.md",
+      "state": "present",
+      "git_blob": "95d49be02a3a1f4855db8373a39329433ee68587",
+      "sha256": "sha256:80c194eccecbefd82db5d54d5ac6e75b0424acb07fe4b613a94fb6b3cdc5fbaf"
+    },
+    {
+      "path": "evals/agent-reliability/v0.2.0/TRANSITIONS.md",
+      "state": "present",
+      "git_blob": "ae50616a48bdc3570f70c0a6c9349a73e9cf2de5",
+      "sha256": "sha256:52e390d2231259a9deede147d5f9f1c850b974666fb51537356f2f372f97a78b"
+    },
+    {
+      "path": "scripts/agent_reliability/pack.py",
+      "state": "present",
+      "git_blob": "4e16484db90dfa438f5df06a9f6d7bc677d7379d",
+      "sha256": "sha256:ecce34560f8999f0d63ecff6a758056f179a76a35c2a1577a1823fbdc40be8e2"
+    },
+    {
+      "path": "scripts/agent_reliability/transitions.py",
+      "state": "present",
+      "git_blob": "0101f82fbaea0ad232dd9fd75960fb9fa1c5b46e",
+      "sha256": "sha256:b369963920e0bf49327f386ea0eaa3f8e21033d38fe9be5a4a47a033884f9c3c"
+    },
+    {
+      "path": "tests/test_completion_transitions.py",
+      "state": "present",
+      "git_blob": "ff21af37102a3132f1a69cfe00b319ab86ef8725",
+      "sha256": "sha256:2bd0952a2d90976172be64f6d17ce45d48215066bdc89c4dca8e8829e12dfcad"
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "PYTHONPATH=scripts python3 -B scripts/agent_reliability/transitions.py",
+        "result": "pass",
+        "exit_code": 0
+      },
+      {
+        "command": "python3 -B -m unittest discover -s tests -p test_completion_transitions.py -q",
+        "result": "pass",
+        "exit_code": 0
+      },
+      {
+        "command": "python3 -B scripts/validate_agent_reliability.py",
+        "result": "pass",
+        "exit_code": 0
+      },
+      {
+        "command": "python3 -B scripts/validate_agent_assurance.py",
+        "result": "pass",
+        "exit_code": 0
+      },
+      {
+        "command": "python3 -B scripts/validate_agent_real_tasks.py check",
+        "result": "pass",
+        "exit_code": 0
+      },
+      {
+        "command": "python3 -B scripts/validate_agents.py",
+        "result": "pass",
+        "exit_code": 0
+      },
+      {
+        "command": "python3 -B scripts/validate_golden_pack.py",
+        "result": "pass",
+        "exit_code": 0
+      },
+      {
+        "command": "git diff --check HEAD^ HEAD",
+        "result": "pass",
+        "exit_code": 0
+      },
+      {
+        "command": "python3 -B -m unittest discover -s tests -v",
+        "result": "pass",
+        "exit_code": 0
+      }
+    ],
+    "verified_at": "2026-12-30T15:17:04Z"
+  },
+  "authority": {
+    "admission_effect": "none",
+    "authority_ref": null
+  },
+  "correction": null,
+  "receipt_sha256": "sha256:e00d469c3ae6d7a1188d8bb30143500f28e9b9f97f14383e3b0894dc4ba0d6ac"
+}
