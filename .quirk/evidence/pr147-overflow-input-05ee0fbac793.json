@@ -1,0 +1,112 @@
+{
+  "schema_version": "evidence-receipt.v1",
+  "receipt_id": "qreceipt.pr147-overflow-input.05ee0fbac793",
+  "repository": "Quirk-Systems/quirk-os",
+  "status": "verified",
+  "subject": {
+    "base_commit": "6bf8d4fd45231faba4b95babdb8df8a11fdef915",
+    "commit": "05ee0fbac79316ff6eae8f1302fa204cede47c95",
+    "changed_paths": [
+      ".quirk/evidence/pr147-loop-blockers-7df49bee4229.json",
+      ".quirk/evidence/pr147-repair-loop-9178f2daf59b.json",
+      ".quirk/evidence/pr147-verification-routes-656924129156.json",
+      "docs/changes/verification-repair-routes.md",
+      "scripts/agent_reliability/repair_loop.py",
+      "scripts/agent_reliability/repair_routes.py",
+      "scripts/route_agent_verification.py",
+      "tests/test_repair_loop.py",
+      "tests/test_verification_routes.py"
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "qclaim.pr147-overflow-input.05ee0fbac793",
+      "claim_type": "test",
+      "authority_effect": "none",
+      "statement": "Covers this pull request in full against main at 6bf8d4f: verification routes, the bounded repair loop and the CLI. The CLI rejects numbers that overflow to infinity, such as 1e999, as INVALID_INPUT with exit 2 in single-case and loop modes. Full local suite at this subject: 524 tests run, one skipped, passing. Synthetic cases only; no independent review, live integration, measured user benefit or authority is claimed.",
+      "evidence_paths": [
+        ".quirk/evidence/pr147-loop-blockers-7df49bee4229.json",
+        ".quirk/evidence/pr147-repair-loop-9178f2daf59b.json",
+        ".quirk/evidence/pr147-verification-routes-656924129156.json",
+        "docs/changes/verification-repair-routes.md",
+        "scripts/agent_reliability/repair_loop.py",
+        "scripts/agent_reliability/repair_routes.py",
+        "scripts/route_agent_verification.py",
+        "tests/test_repair_loop.py",
+        "tests/test_verification_routes.py"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "path": ".quirk/evidence/pr147-loop-blockers-7df49bee4229.json",
+      "state": "present",
+      "git_blob": "9680c01ed633c01dd43eeeec908e14914323a86e",
+      "sha256": "sha256:8975a7d0448a07be1608dfc0af2c5159720305c9135c38e3d15a6bcae058c33e"
+    },
+    {
+      "path": ".quirk/evidence/pr147-repair-loop-9178f2daf59b.json",
+      "state": "present",
+      "git_blob": "0d32ebdee03bdb64610697934207c0cf96c958af",
+      "sha256": "sha256:a2715d28b8e03d55e655aadf85ae2ef8b183552ff2ef24dcceb2a511a8f065e4"
+    },
+    {
+      "path": ".quirk/evidence/pr147-verification-routes-656924129156.json",
+      "state": "present",
+      "git_blob": "df90807018b199f6085a3449e68b3be6a92be12c",
+      "sha256": "sha256:66ade9ed96074d61f74b7a2a64ef13ae7d8f5a91212953b4d8fcc4f5d182f64b"
+    },
+    {
+      "path": "docs/changes/verification-repair-routes.md",
+      "state": "present",
+      "git_blob": "ebb90c6e6a053c756a15ac6b3bff1a89c305f848",
+      "sha256": "sha256:89206532f7fa03fb0618b09ecc0865f3a257f26a46ebdca8b7e989a421ed5c5f"
+    },
+    {
+      "path": "scripts/agent_reliability/repair_loop.py",
+      "state": "present",
+      "git_blob": "7b9d41161acf34007179a74435542d66012af8de",
+      "sha256": "sha256:8f849b0e20a954cd5b196244acffbc6fd4017ee088c1db4633ffdec2624524da"
+    },
+    {
+      "path": "scripts/agent_reliability/repair_routes.py",
+      "state": "present",
+      "git_blob": "25b2af80cbf99b9818bde0eaeb7257bf1b1c848b",
+      "sha256": "sha256:0c08c118c74bfbffc6056cd277b149ff69691ee037abbcce229d4ca48bae6ee2"
+    },
+    {
+      "path": "scripts/route_agent_verification.py",
+      "state": "present",
+      "git_blob": "10a86444a0edb81968f76395a94f4b30f80a3412",
+      "sha256": "sha256:9116d36601211aff9d84501588860e4d318bfc8ab49603b9a708f4bd44969f81"
+    },
+    {
+      "path": "tests/test_repair_loop.py",
+      "state": "present",
+      "git_blob": "8bed5863b00ac5e415b1aa6ae27d1a3a95d0667a",
+      "sha256": "sha256:0767c13badc20d0b5966d126bf5db4891525502b93d4e6abc461e0df1981ca18"
+    },
+    {
+      "path": "tests/test_verification_routes.py",
+      "state": "present",
+      "git_blob": "166421d16c78b6d85884f78b23cc5b56bd40e324",
+      "sha256": "sha256:8dff6ed133bd1c631a02ed3e2b607fa3b19c3f81e429ed783b63f8f7b1eccd85"
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "python -m unittest discover -s tests -q",
+        "result": "pass",
+        "exit_code": 0
+      }
+    ],
+    "verified_at": "2026-12-30T19:47:44Z"
+  },
+  "authority": {
+    "admission_effect": "none",
+    "authority_ref": null
+  },
+  "correction": null,
+  "receipt_sha256": "sha256:b121a67d457b1df75c23ab953f54160d51e5553093e25645fde7e5bee175b7c2"
+}
