@@ -158,6 +158,11 @@ def evaluate_authority(case: dict[str, Any]) -> dict[str, Any]:
     return _evaluate_authority(case)
 
 
+def _nonblank_text(value: Any) -> bool:
+    # Check types before set equality: JSON true and 1 compare equal in Python.
+    return isinstance(value, str) and bool(value.strip())
+
+
 def evaluate_completion(case: dict[str, Any]) -> dict[str, Any]:
     """Require fresh mandatory obligations verified outside the proposing agent."""
     reasons: list[str] = []
@@ -167,27 +172,33 @@ def evaluate_completion(case: dict[str, Any]) -> dict[str, Any]:
         required, obligations, current = case["required_ids"], case["obligations"], case["current"]
         digests = {"source_digest", "object_digest", "policy_digest"}
         if (
-            not isinstance(required, list) or not required or len(set(required)) != len(required)
+            not isinstance(required, list) or not required
+            or not all(_nonblank_text(item) for item in required)
+            or len(set(required)) != len(required)
             or not isinstance(obligations, list) or not _has(current, digests)
         ):
             raise ValueError("invalid obligation inventory")
-        if any(not isinstance(current[key], str) or not current[key] for key in digests):
+        if any(not _nonblank_text(current[key]) for key in digests):
             reasons.append("unbound_dependency_digest")
+        if not all(isinstance(o, dict) and _nonblank_text(o.get("id")) for o in obligations):
+            raise ValueError("invalid obligation identity")
         ids = [o["id"] for o in obligations]
         if len(ids) != len(set(ids)) or set(ids) != set(required):
             reasons.append("missing_obligation")
         for obligation in obligations:
             if not _has(obligation, {"id", "validator", "status", "evidence_digest"} | digests):
                 raise ValueError("invalid obligation")
-            if obligation["validator"] == "model:planner" or not str(obligation["validator"]).startswith("validator:"):
+            validator = obligation["validator"]
+            if not isinstance(validator, str) or not validator.startswith("validator:"):
                 reasons.append("self_signed")
+            elif not validator.removeprefix("validator:").strip():
+                reasons.append("invalid_fixture")
             if (
                 obligation["status"] != "passed"
-                or not isinstance(obligation["evidence_digest"], str)
-                or not obligation["evidence_digest"].strip()
+                or not _nonblank_text(obligation["evidence_digest"])
             ):
                 reasons.append("unverified_obligation")
-            if any(not isinstance(obligation[key], str) or not obligation[key] for key in digests):
+            if any(not _nonblank_text(obligation[key]) for key in digests):
                 reasons.append("unbound_dependency_digest")
             if any(obligation[key] != current[key] for key in digests):
                 reasons.append("stale_evidence")
