@@ -1,0 +1,64 @@
+{
+  "schema_version": "evidence-receipt.v1",
+  "receipt_id": "qreceipt.pr147-loop-blockers.7df49bee4229",
+  "repository": "Quirk-Systems/quirk-os",
+  "status": "verified",
+  "subject": {
+    "base_commit": "60dc30040cae6023498c993839d2446f45cf6373",
+    "commit": "7df49bee422977eb877cc18e090a01da9c941685",
+    "changed_paths": [
+      "docs/changes/verification-repair-routes.md",
+      "scripts/agent_reliability/repair_loop.py",
+      "tests/test_repair_loop.py"
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "qclaim.pr147-loop-blockers.7df49bee4229",
+      "claim_type": "test",
+      "authority_effect": "none",
+      "statement": "The repair loop compares blockers by reason and obligation instead of reason code alone. Full local suite at this subject: 456 tests run, one skipped, passing. Four new tests cover one-at-a-time repair, new failures sharing a reason, missing obligations and failures outside any obligation. Synthetic cases only; no independent review, live integration, measured user benefit or authority is claimed.",
+      "evidence_paths": [
+        "docs/changes/verification-repair-routes.md",
+        "scripts/agent_reliability/repair_loop.py",
+        "tests/test_repair_loop.py"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/changes/verification-repair-routes.md",
+      "state": "present",
+      "git_blob": "4859b75ddbbdca2e71a2c9f4704fae3f0f5f20cb",
+      "sha256": "sha256:24b0d5d191cbd736b810137f20bf35a29e15038d65777bd85d3eb39f8d66165b"
+    },
+    {
+      "path": "scripts/agent_reliability/repair_loop.py",
+      "state": "present",
+      "git_blob": "7b9d41161acf34007179a74435542d66012af8de",
+      "sha256": "sha256:8f849b0e20a954cd5b196244acffbc6fd4017ee088c1db4633ffdec2624524da"
+    },
+    {
+      "path": "tests/test_repair_loop.py",
+      "state": "present",
+      "git_blob": "8bed5863b00ac5e415b1aa6ae27d1a3a95d0667a",
+      "sha256": "sha256:0767c13badc20d0b5966d126bf5db4891525502b93d4e6abc461e0df1981ca18"
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "python -m unittest discover -s tests -p 'test_*.py' -q",
+        "result": "pass",
+        "exit_code": 0
+      }
+    ],
+    "verified_at": "2026-12-30T18:33:52Z"
+  },
+  "authority": {
+    "admission_effect": "none",
+    "authority_ref": null
+  },
+  "correction": null,
+  "receipt_sha256": "sha256:63162ecf43f5651a70526d88c0b58e7e31396cc1356a9e18e731904503afc7dd"
+}
