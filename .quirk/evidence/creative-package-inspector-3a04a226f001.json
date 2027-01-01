@@ -1,0 +1,82 @@
+{
+  "schema_version": "evidence-receipt.v1",
+  "receipt_id": "qreceipt.creative-package-inspector.3a04a226f001",
+  "repository": "Quirk-Systems/quirk-os",
+  "status": "verified",
+  "subject": {
+    "base_commit": "80f53905f793751aa47ed4093d5dd035cab608ff",
+    "commit": "3a04a226f0012577a32656eb0b9b5adb9d25263a",
+    "changed_paths": [
+      "docs/creative-portability/README.md",
+      "schemas/creative-package.candidate.schema.json",
+      "scripts/validate_creative_package.py",
+      "tests/test_creative_package.py"
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "qclaim.creative-package-inspector.3a04a226f001",
+      "claim_type": "evidence",
+      "authority_effect": "none",
+      "statement": "The candidate inspector, schema, documentation and tests bind a local package inspection to listed files and declared choices. At this subject the 15 focused tests passed under Python 3.12.16 and jsonschema 4.26.0. Repository discovery ran 475 tests with one skipped. The tests include HOLD on an omitted or lost protected choice. Runtime fidelity, source rights and independent review require separate evidence.",
+      "evidence_paths": [
+        "docs/creative-portability/README.md",
+        "schemas/creative-package.candidate.schema.json",
+        "scripts/validate_creative_package.py",
+        "tests/test_creative_package.py"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/creative-portability/README.md",
+      "state": "present",
+      "git_blob": "7090051077ae24dd7438c6e542452509f3ee40da",
+      "sha256": "sha256:081a78d2b599ff74844af4725c6644a5b6a5ab1e854e23c3a1dff8e26b095f1c"
+    },
+    {
+      "path": "schemas/creative-package.candidate.schema.json",
+      "state": "present",
+      "git_blob": "590ab312760ec842d4d332b5ec26bd5b5e1c2c10",
+      "sha256": "sha256:77b558c88898abed0671f59ea4108f2e50b92a301e23fcf08df05aeac0ac00e4"
+    },
+    {
+      "path": "scripts/validate_creative_package.py",
+      "state": "present",
+      "git_blob": "1fc4cbe2675be37e13ff88cdb3f2b5e903c8a0b9",
+      "sha256": "sha256:936104dc81602115bd5ceecca1dde857a9ce59f3fc42acb1581acfece7aaeb7f"
+    },
+    {
+      "path": "tests/test_creative_package.py",
+      "state": "present",
+      "git_blob": "f5b9fe0af6a28f3f4d2a04c45385fb857a0bd793",
+      "sha256": "sha256:444846970344f6991fefd7a6a0215c34ecd80d686788d4982dbe37e1a2eff0d7"
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "python -m unittest discover -s tests -p 'test_creative_package.py' -v",
+        "result": "pass",
+        "exit_code": 0
+      },
+      {
+        "command": "PYTHONPATH=scripts python -m unittest discover -s tests",
+        "result": "pass",
+        "exit_code": 0
+      },
+      {
+        "command": "git diff --check 80f53905f793751aa47ed4093d5dd035cab608ff..3a04a226f0012577a32656eb0b9b5adb9d25263a",
+        "result": "pass",
+        "exit_code": 0
+      }
+    ],
+    "verified_at": "2026-12-05T21:09:58Z"
+  },
+  "authority": {
+    "admission_effect": "none",
+    "authority_ref": null
+  },
+  "correction": null,
+  "receipt_sha256": "sha256:547733b1571aae11680202969d851a343d913fa1943d7231fc7a6fd01d4b6fdd"
+}
