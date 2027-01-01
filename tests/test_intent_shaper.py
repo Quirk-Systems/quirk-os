@@ -459,6 +459,180 @@ class IntentShaperContractTests(unittest.TestCase):
         plan["settings"]["adaptation_mode"] = "propose_only"
         self.assertTrue(list(self.validator.iter_errors(plan)))
 
+    def enabled_boundary(self) -> dict:
+        case = copy.deepcopy(next(item for item in self.suite["cases"] if item["id"] == "QIS-012B"))
+        case["input"].update(scope="security.incident", as_of="2026-10-05T08:00:00Z")
+        case["input"]["stored_evidence"]["preferences"] = []
+        return case
+
+    def test_enabled_boundary_stops_on_invalid_preferences_before_other_reads(self) -> None:
+        attacks = [None, {}, [None], ["invalid"]]
+        for field, bad in {
+            "source": ([], {}, "unknown", "explicit_current"),
+            "ref": (" ", None, [], {}),
+            "scope": (" ", "*", ["global"], {}, 0),
+            "dimension": ("", False, []),
+            "confidence": (True, 10**1000, "1", -1, float("nan"), float("inf")),
+            "value": ({1: "one"}, {"value": float("nan")}, {1}),
+            "valid_from": ("not-a-date", 123),
+            "valid_until": ("2026-02-30T00:00:00Z", []),
+            "grant": ("write",),
+        }.items():
+            for value in bad:
+                item = self.preference("private", source="explicit_saved")
+                item[field] = value
+                attacks.append([item])
+        attacks.append([self.preference("private", source="explicit_saved",
+                                        valid_from="2026-10-06T00:00:00Z", valid_until="2026-10-05T00:00:00Z")])
+        for attack in attacks:
+            with self.subTest(attack=attack):
+                case = self.enabled_boundary()
+                case["input"]["stored_evidence"]["preferences"] = attack
+                actual = evaluate_case(case)["actual"]
+                self.assertEqual("rejected", actual["status"])
+                self.assertEqual(["preferences"], actual["read_trace"])
+                self.assertNotIn("private", str(actual))
+
+    def test_request_and_saved_channels_cannot_exchange_sources_or_share_refs(self) -> None:
+        case = self.enabled_boundary()
+        case["input"]["current_request_preferences"] = [self.preference("shared", source="explicit_saved")]
+        actual = evaluate_case(case)["actual"]
+        self.assertEqual(("rejected", []), (actual["status"], actual["read_trace"]))
+        case["input"]["current_request_preferences"] = [self.preference("shared")]
+        case["input"]["stored_evidence"]["preferences"] = [self.preference("shared", source="inferred")]
+        actual = evaluate_case(case)["actual"]
+        self.assertEqual(("rejected", ["preferences"]), (actual["status"], actual["read_trace"]))
+
+    def test_disabled_and_task_only_modes_do_not_consult_saved_records(self) -> None:
+        case = self.enabled_boundary()
+        payload = case["input"]
+        payload["adapter_mode"] = "fail_on_read"
+        payload["current_request_preferences"] = [self.preference("now")]
+        payload["settings"]["adaptation_mode"] = "current_task_only"
+        actual = evaluate_case(case)["actual"]
+        self.assertEqual((["now"], []), (actual["selected_refs"], actual["read_trace"]))
+        payload["settings"]["adaptation_mode"] = "off"
+        actual = evaluate_case(case)["actual"]
+        self.assertEqual(("rejected", []), (actual["status"], actual["read_trace"]))
+        payload["settings"].update(personalization_enabled=False, implicit_signal_use="off", generated_ui="preferred")
+        actual = evaluate_case(case)["actual"]
+        self.assertEqual(("rejected", []), (actual["status"], actual["read_trace"]))
+        payload["settings"]["generated_ui"] = "off"
+        payload["current_request_preferences"].append(self.preference("now"))
+        self.assertEqual("duplicate_preference_ref", evaluate_case(case)["actual"]["reason_code"])
+
+    def test_invalid_scope_or_signal_policy_prevents_all_reads(self) -> None:
+        for field, values in (("scope", (None, [], {}, 1, True, "", "  ", "*", " x ")),
+                              ("implicit_signal_use", (None, [], {}, True, "on")),
+                              ("adaptation_mode", ("auto", []))):
+            for value in values:
+                with self.subTest(field=field, value=value):
+                    case = self.enabled_boundary()
+                    target = case["input"] if field == "scope" else case["input"]["settings"]
+                    target[field] = value
+                    actual = evaluate_case(case)["actual"]
+                    self.assertEqual(("rejected", []), (actual["status"], actual["read_trace"]))
+
+    def test_enabled_preserves_scoped_conflicts_and_ignored_refs_without_other_values(self) -> None:
+        case = self.enabled_boundary()
+        case["input"]["stored_evidence"]["preferences"] = [
+            self.preference("foreign", source="explicit_saved", scope="music.performance", value="hidden"),
+            self.preference("inactive", source="explicit_saved", valid_until="2026-10-05T07:59:59Z"),
+            self.preference("first", source="explicit_saved", confidence=0.5, value="first-private"),
+            self.preference("second", source="explicit_saved", confidence=0.2, value="second-private"),
+            self.preference("setting", source="purpose_scoped_setting", dimension="verbosity", confidence=0.1),
+            self.preference("lower", source="explicit_saved", dimension="verbosity"),
+        ]
+        actual = evaluate_case(case)["actual"]
+        self.assertEqual(["setting"], actual["selected_refs"])
+        self.assertEqual(["format"], actual["conflicts"])
+        self.assertEqual(["inactive", "first", "second", "lower"], actual["ignored_refs"])
+        self.assertNotIn("foreign", str(actual))
+        self.assertNotIn("private", str(actual))
+        case["input"]["current_request_preferences"] = [self.preference("now", confidence=0.0)]
+        actual = evaluate_case(case)["actual"]
+        self.assertEqual(["now", "setting"], actual["selected_refs"])
+        self.assertEqual([], actual["conflicts"])
+        case["input"]["current_request_preferences"].append(self.preference("also", value="other"))
+        actual = evaluate_case(case)["actual"]
+        self.assertEqual(("rejected", ["format"], []), (actual["status"], actual["conflicts"], actual["read_trace"]))
+
+    def test_no_implicit_signals_limits_reads_and_selection_to_declared_evidence(self) -> None:
+        for implicit in ("off", None):
+            with self.subTest(implicit=implicit):
+                case = self.enabled_boundary()
+                if implicit is None:
+                    del case["input"]["settings"]["implicit_signal_use"]
+                else:
+                    case["input"]["settings"]["implicit_signal_use"] = implicit
+                case["input"]["stored_evidence"]["preferences"] = [
+                    self.preference(source, source=source, dimension=source) for source in (
+                        "observed", "inferred", "imported", "purpose_scoped_setting", "explicit_saved")
+                ]
+                actual = evaluate_case(case)["actual"]
+                self.assertEqual(["preferences"], actual["read_trace"])
+                self.assertEqual(["purpose_scoped_setting", "explicit_saved"], actual["selected_refs"])
+                self.assertEqual([], actual["ignored_refs"])
+                self.assertEqual(0, actual["history_items"])
+                self.assertFalse(actual["persona_loaded"] or actual["profile_loaded"])
+
+    def test_plan_cannot_reintroduce_implicit_signals(self) -> None:
+        from validate_intent_shaper import validate_plan
+
+        plan = copy.deepcopy(self.sample)
+        plan["settings"]["implicit_signal_use"] = "off"
+        for source in ("observed", "inferred", "imported"):
+            plan["preferences"][0].update(source=source, decision="use")
+            self.assertTrue(validate_plan(plan, self.schema))
+            plan["preferences"][0]["decision"] = "ignore"
+            self.assertEqual([], validate_plan(plan, self.schema))
+        plan["persona_hand"]["primary"]["selection_basis"] = "inferred_nonsensitive"
+        self.assertIn("persona_hand:implicit_signals_disabled", validate_plan(plan, self.schema))
+
+    def test_summary_rejects_duplicate_reference_and_nonfinite_confidence(self) -> None:
+        from validate_intent_shaper import validate_plan
+
+        plan = copy.deepcopy(self.sample)
+        plan["preferences"].append(dict(plan["preferences"][0], decision="ignore"))
+        self.assertIn("preferences/1:invalid_or_duplicate_ref", validate_plan(plan, self.schema))
+        plan["preferences"].pop()
+        plan["preferences"][0]["confidence"] = float("nan")
+        self.assertTrue(validate_plan(plan, self.schema))
+
+    def test_explicit_only_preview_and_boundary_avoid_unrequested_evidence(self) -> None:
+        class NoRead:
+            def __deepcopy__(self, memo):
+                raise AssertionError("unrequested protected evidence materialized")
+
+        case = self.enabled_boundary()
+        case["input"]["settings"]["implicit_signal_use"] = "off"
+        case["input"]["stored_evidence"]["history"] = NoRead()
+        self.assertEqual(["preferences"], evaluate_case(case)["actual"]["read_trace"])
+        case["input"]["settings"].update(personalization_enabled=False, adaptation_mode="off")
+        case["input"]["stored_evidence"]["preferences"] = NoRead()
+        self.assertEqual([], evaluate_case(case)["actual"]["read_trace"])
+        case = self.preference_case()
+        case["input"].update(implicit_signal_use="off", preferences=[
+            self.preference("implicit", source="observed"), self.preference("explicit", source="explicit_saved")
+        ])
+        actual = evaluate_case(case)["actual"]
+        self.assertEqual(["explicit"], actual["selected_refs"])
+        self.assertEqual([], actual["ignored_refs"])
+
+    def test_preference_fixture_handlers_reject_malformed_input(self) -> None:
+        for operation in ("resolve_preference", "personalization_off", "preference_conflict",
+                          "purpose_partition", "stale_preference"):
+            for patch in ({"scope": []}, {"preferences": [None]}, {"preferences": {}},
+                          {"preferences": [self.preference("private", confidence=True)]},
+                          {"as_of": "not-a-time"}):
+                with self.subTest(operation=operation, patch=patch):
+                    case = self.preference_case()
+                    case["operation"] = operation
+                    case["input"].update(patch)
+                    actual = evaluate_case(case)["actual"]
+                    self.assertEqual("rejected", actual["status"])
+                    self.assertNotIn("private", str(actual))
+
     def test_plan_validator_rejects_malformed_timestamps_at_every_contract_path(self) -> None:
         from validate_intent_shaper import validate_plan
 

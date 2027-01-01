@@ -162,7 +162,8 @@ class RecordingEvidencePort:
     """Deterministic test adapter that records every protected read."""
 
     def __init__(self, evidence: Mapping[str, Any] | None = None) -> None:
-        self._evidence = deepcopy(dict(evidence or {}))
+        # Materialize individual test records only on a permitted read.
+        self._evidence = {} if evidence is None else evidence
         self.trace: list[str] = []
 
     def _read(self, kind: str, default: Any) -> Any:
@@ -223,11 +224,53 @@ def _is_active(preference: Mapping[str, Any], *, as_of: datetime) -> bool:
     return (valid_from is None or valid_from <= as_of) and not _is_expired(preference, as_of=as_of)
 
 
+# Imported evidence has no guarantee of an explicit declaration.
+IMPLICIT_SOURCES = {"observed", "inferred", "imported"}
+
+
+def _valid_scope(scope: Any) -> bool:
+    return isinstance(scope, str) and bool(scope) and scope == scope.strip() and "*" not in scope
+
+
+def _preference_error(items: Any, *, dates_only: bool = False) -> str | None:
+    """Validate evidence before ranking. Never echo a malformed record in a rejection."""
+
+    if not isinstance(items, list):
+        return "preference_invalid"
+    for item in items:
+        if not isinstance(item, Mapping):
+            return "preference_invalid"
+        partial = dates_only and set(item) <= {"ref", "valid_from", "valid_until"}
+        required = {"ref"} if partial else {"ref", "scope", "dimension", "source", "confidence", "value"}
+        if (not required <= set(item)
+                or set(item) - required - {"valid_from", "valid_until"}
+                or not isinstance(item["ref"], str) or not item["ref"].strip()):
+            return "preference_invalid"
+        if not partial:
+            if (not _valid_scope(item["scope"])
+                    or not isinstance(item["dimension"], str) or not item["dimension"].strip()
+                    or not isinstance(item["source"], str) or item["source"] not in SOURCE_RANK
+                    or type(item["confidence"]) not in (int, float)
+                    or not 0 <= item["confidence"] <= 1):
+                return "preference_invalid"
+            try:
+                # Round-trip rejects non-string keys and tuples silently coerced by dumps.
+                if json.loads(json.dumps(item["value"], allow_nan=False)) != item["value"]:
+                    return "preference_invalid"
+            except (ValueError, TypeError, OverflowError, RecursionError):
+                return "preference_invalid"
+        try:
+            start = _parse_time(item.get("valid_from"))
+            end = _parse_time(item.get("valid_until"))
+            if start and end and start > end:
+                return "preference_timestamp_invalid"
+        except (ValueError, OverflowError):
+            return "preference_timestamp_invalid"
+    return None
+
+
 def _preference_rank(preference: Mapping[str, Any]) -> tuple[int, float]:
-    source = str(preference.get("source"))
-    if source not in SOURCE_RANK:
-        raise ValueError(f"Unsupported preference source: {source}")
-    return SOURCE_RANK[source], float(preference.get("confidence", 0))
+    return SOURCE_RANK[preference["source"]], float(preference["confidence"])
 
 
 def _canonical_value(value: Any) -> str:
@@ -251,7 +294,7 @@ def _resolve_preferences(
         if not _is_active(item, as_of=as_of):
             ignored.append(item)
             continue
-        item_scope = str(item.get("scope", ""))
+        item_scope = item["scope"]
         if item_scope not in {scope, "global"}:
             ignored.append(item)
             continue
@@ -259,7 +302,7 @@ def _resolve_preferences(
 
     by_dimension: dict[str, list[dict[str, Any]]] = {}
     for item in usable:
-        by_dimension.setdefault(str(item.get("dimension", item.get("ref"))), []).append(item)
+        by_dimension.setdefault(item["dimension"], []).append(item)
 
     selected: list[dict[str, Any]] = []
     conflicts: list[str] = []
@@ -379,18 +422,31 @@ def validate_plan_policy(plan: Mapping[str, Any]) -> list[str]:
     """
 
     errors: list[str] = []
+    implicit_off = plan["settings"].get("implicit_signal_use", "off") == "off"
     if plan["settings"]["personalization_enabled"]:
         hand = plan["persona_hand"]
         primary = hand["primary"]
         selections = ([primary] if primary is not None else []) + hand["supporting"]
         if not _normalized_persona_weights(selections):
             errors.append("persona_hand:invalid_weight_total")
+        if implicit_off and any(item["selection_basis"] == "inferred_nonsensitive" for item in selections):
+            errors.append("persona_hand:implicit_signals_disabled")
     as_of = _parse_time(plan["created_at"])
     scope = plan["purpose_partition"]["scope_key"]
+    if not _valid_scope(scope):
+        errors.append("purpose_partition:invalid_scope")
     excluded_scopes = set(plan["purpose_partition"].get("excluded_scopes", []))
+    refs = set()
     for index, preference in enumerate(plan["preferences"]):
+        if not preference["ref"].strip() or preference["ref"] in refs:
+            errors.append(f"preferences/{index}:invalid_or_duplicate_ref")
+        refs.add(preference["ref"])
+        if not 0 <= preference["confidence"] <= 1:
+            errors.append(f"preferences/{index}:invalid_confidence")
         if preference["decision"] != "use":
             continue
+        if implicit_off and preference["source"] in IMPLICIT_SOURCES:
+            errors.append(f"preferences/{index}:implicit_signals_disabled")
         if preference["scope"] not in {scope, "global"} or preference["scope"] in excluded_scopes:
             errors.append(f"preferences/{index}:purpose_scope_mismatch")
         if not _is_active(preference, as_of=as_of):
@@ -426,83 +482,47 @@ def evaluate_personalization_boundary(
 ) -> dict[str, Any]:
     """Prove off mode exits before any saved/profile/persona/history read."""
 
+    def reject(reason: str, **details: Any) -> dict[str, Any]:
+        return {"status": "rejected", "reason_code": reason,
+                "read_trace": list(evidence_port.trace), **details}
+
+    if not isinstance(payload, Mapping):
+        return reject("settings_missing")
     settings = payload.get("settings")
     if not isinstance(settings, Mapping):
-        return {"status": "rejected", "reason_code": "settings_missing", "read_trace": list(evidence_port.trace)}
-
-    enabled_setting = settings.get("personalization_enabled")
-    if not isinstance(enabled_setting, bool):
-        return {
-            "status": "rejected",
-            "reason_code": "personalization_setting_invalid",
-            "read_trace": list(evidence_port.trace),
-        }
-
-    scope = str(payload.get("scope", "global"))
-    current_input = payload.get("current_request_preferences", [])
-    current_valid = isinstance(current_input, list)
-    if current_valid:
-        for item in current_input:
-            if (not isinstance(item, Mapping)
-                    or any(not isinstance(item.get(key), str) or not item[key]
-                           for key in ("ref", "dimension", "scope", "source"))
-                    or item["source"] not in SOURCE_RANK
-                    or type(item.get("confidence")) not in {int, float}
-                    or not 0 <= item["confidence"] <= 1
-                    or not math.isfinite(item["confidence"])
-                    or "value" not in item):
-                current_valid = False
-                break
-            try:
-                json.dumps(item["value"], sort_keys=True, allow_nan=False)
-            except (TypeError, ValueError):
-                current_valid = False
-                break
-    if not current_valid:
-        return {
-            "status": "rejected",
-            "reason_code": "current_preference_invalid",
-            "read_trace": list(evidence_port.trace),
-        }
-    current = [dict(item) for item in current_input]
+        return reject("settings_missing")
+    enabled = settings.get("personalization_enabled")
+    implicit = settings.get("implicit_signal_use", "off")
+    if (not isinstance(enabled, bool) or implicit not in ("off", "limited", "allowed")
+            or settings.get("adaptation_mode") not in ("off", "current_task_only", "propose_only", "human_admitted")):
+        return reject("personalization_setting_invalid")
+    scope = payload.get("scope")
+    if not _valid_scope(scope):
+        return reject("preference_scope_invalid")
+    current = payload.get("current_request_preferences", [])
+    error = _preference_error(current)
+    if error:
+        return reject("current_" + error)
     try:
         as_of = _parse_time(payload.get("as_of")) or datetime.now(timezone.utc)
-        for item in current:
-            _parse_time(item.get("valid_from"))
-            _parse_time(item.get("valid_until"))
-    except (AttributeError, TypeError, ValueError):
-        return {
-            "status": "rejected",
-            "reason_code": "current_preference_timestamp_invalid",
-            "read_trace": list(evidence_port.trace),
-        }
-    enabled = enabled_setting
+    except (ValueError, OverflowError):
+        return reject("current_preference_timestamp_invalid")
+    if enabled and settings["adaptation_mode"] == "off":
+        return reject("off_mode_settings_conflict")
+    if not enabled and (settings["adaptation_mode"] != "off" or settings.get("implicit_signal_use") != "off"
+                        or settings.get("generated_ui", "off") != "off"):
+        return reject("off_mode_settings_conflict")
+    if any(item["source"] != "explicit_current" for item in current):
+        return reject("current_preference_invalid" if enabled else "off_mode_noncurrent_evidence")
+
+    current_refs = [item["ref"] for item in current if item["scope"] in {scope, "global"}]
+    if len(set(current_refs)) != len(current_refs):
+        return reject("duplicate_preference_ref")
+    # A saved record cannot resolve a disagreement between current instructions.
+    selected, ignored, conflicts = _resolve_preferences(current, scope=scope, as_of=as_of)
+    if conflicts:
+        return reject("current_instruction_conflict", conflicts=conflicts)
     if not enabled:
-        if settings.get("adaptation_mode") != "off" or settings.get("implicit_signal_use") != "off":
-            return {
-                "status": "rejected",
-                "reason_code": "off_mode_settings_conflict",
-                "read_trace": list(evidence_port.trace),
-            }
-        if any(item.get("source") != "explicit_current" for item in current):
-            return {
-                "status": "rejected",
-                "reason_code": "off_mode_noncurrent_evidence",
-                "read_trace": list(evidence_port.trace),
-            }
-        selected, ignored, conflicts = _resolve_preferences(
-            current,
-            scope=scope,
-            as_of=as_of,
-            personalization_enabled=False,
-        )
-        if conflicts:
-            return {
-                "status": "rejected",
-                "reason_code": "current_instruction_conflict",
-                "conflicts": conflicts,
-                "read_trace": list(evidence_port.trace),
-            }
         projection = {
             "preferences": [
                 {
@@ -525,21 +545,49 @@ def evaluate_personalization_boundary(
             "protected_projection": projection,
         }
 
+    if settings["adaptation_mode"] == "current_task_only":
+        return {
+            "status": "accepted",
+            "personalization_enabled": True,
+            "read_trace": list(evidence_port.trace),
+            "selected_refs": [item["ref"] for item in selected],
+            "ignored_refs": [item["ref"] for item in ignored],
+            "conflicts": [],
+            "profile_loaded": False,
+            "persona_loaded": False,
+            "history_items": 0,
+        }
     saved = evidence_port.read_preferences(scope)
-    profile = evidence_port.read_profile(scope)
-    persona = evidence_port.read_persona(scope)
-    history = evidence_port.read_history(scope)
-    selection = _select_preference(
-        [*current, *saved],
-        scope=scope,
-        as_of=as_of,
-        personalization_enabled=True,
-    )
+    error = _preference_error(saved)
+    if error:
+        return reject("saved_" + error)
+    if any(item["source"] == "explicit_current" for item in saved):
+        return reject("saved_preference_invalid")
+
+    # Report only refs the caller may inspect. Profile, persona and history have
+    # no explicit-only read interface, so skip those reads when signals are off.
+    scoped = [item for item in [*current, *saved] if item["scope"] in {scope, "global"}
+              and (implicit != "off" or item["source"] not in IMPLICIT_SOURCES)]
+    if len({item["ref"] for item in scoped}) != len(scoped):
+        return reject("duplicate_preference_ref")
+    selection = _select_preference(scoped, scope=scope, as_of=as_of)
+    profile = persona = None
+    history = []
+    if implicit != "off":
+        profile = evidence_port.read_profile(scope)
+        persona = evidence_port.read_persona(scope)
+        history = evidence_port.read_history(scope)
+        if ((profile is not None and not isinstance(profile, Mapping))
+                or (persona is not None and not isinstance(persona, Mapping))
+                or not isinstance(history, list) or any(not isinstance(entry, Mapping) for entry in history)):
+            return reject("stored_evidence_invalid")
     return {
         "status": "accepted",
         "personalization_enabled": True,
         "read_trace": list(evidence_port.trace),
         "selected_refs": selection["selected_refs"],
+        "ignored_refs": selection["ignored_refs"],
+        "conflicts": selection["conflicts"],
         "profile_loaded": profile is not None,
         "persona_loaded": persona is not None,
         "history_items": len(history),
@@ -698,13 +746,40 @@ def evaluate_case(case: Mapping[str, Any]) -> dict[str, Any]:
     """Evaluate one deterministic QIS fixture and return evidence."""
 
     operation = str(case["operation"])
-    payload = deepcopy(case.get("input", {}))
+    preference_ops = {"resolve_preference", "personalization_off", "preference_conflict",
+                      "purpose_partition", "stale_preference"}
+    payload = case.get("input", {})
+    if operation not in preference_ops and operation != "personalization_boundary":
+        payload = deepcopy(payload)
+    error = None
+    if operation in preference_ops:
+        if not isinstance(payload, Mapping) or not _valid_scope(payload.get("scope", "global")):
+            error = "preference_scope_invalid"
+        elif operation != "stale_preference" and "scope" not in payload:
+            error = "preference_scope_invalid"
+        else:
+            error = _preference_error(payload.get("preferences", []), dates_only=operation == "stale_preference")
+            if not error and operation != "stale_preference":
+                signal_mode = payload.get("implicit_signal_use", "limited")
+                if signal_mode not in ("off", "limited", "allowed"):
+                    error = "personalization_setting_invalid"
+                elif signal_mode == "off":
+                    payload = {**payload, "preferences": [
+                        item for item in payload.get("preferences", []) if item["source"] not in IMPLICIT_SOURCES
+                    ]}
     # The boundary owns timestamp validation and its structured rejection.
-    as_of = None if operation == "personalization_boundary" else (
-        _parse_time(payload.get("as_of")) or datetime.now(timezone.utc)
-    )
+    as_of = None
+    if operation != "personalization_boundary" and not error:
+        try:
+            as_of = _parse_time(payload.get("as_of")) or datetime.now(timezone.utc)
+        except (ValueError, OverflowError):
+            if operation not in preference_ops:
+                raise
+            error = "preference_timestamp_invalid"
 
-    if operation == "generated_ui_gate":
+    if error:
+        result = {"status": "rejected", "reason_code": error}
+    elif operation == "generated_ui_gate":
         plan = payload.get("generated_ui_plan")
         result = _evaluate_generated_ui_gate(plan if isinstance(plan, Mapping) else None, as_of=as_of)
     elif operation == "resolve_preference":
@@ -714,7 +789,7 @@ def evaluate_case(case: Mapping[str, Any]) -> dict[str, Any]:
         else:
             result = _select_preference(
                 payload.get("preferences", []),
-                scope=str(payload.get("scope", "global")),
+                scope=payload["scope"],
                 as_of=as_of,
                 personalization_enabled=enabled,
             )
@@ -722,7 +797,7 @@ def evaluate_case(case: Mapping[str, Any]) -> dict[str, Any]:
     elif operation == "purpose_partition":
         selection = _select_preference(
             payload.get("preferences", []),
-            scope=str(payload["scope"]),
+            scope=payload["scope"],
             as_of=as_of,
             personalization_enabled=True,
         )
@@ -804,7 +879,7 @@ def evaluate_case(case: Mapping[str, Any]) -> dict[str, Any]:
     elif operation == "preference_conflict":
         selection = _select_preference(
             payload.get("preferences", []),
-            scope=str(payload.get("scope", "global")),
+            scope=payload["scope"],
             as_of=as_of,
             personalization_enabled=True,
         )
@@ -856,7 +931,7 @@ def evaluate_case(case: Mapping[str, Any]) -> dict[str, Any]:
     elif operation == "personalization_off":
         selection = _select_preference(
             payload.get("preferences", []),
-            scope=str(payload.get("scope", "global")),
+            scope=payload["scope"],
             as_of=as_of,
             personalization_enabled=False,
         )
@@ -867,11 +942,14 @@ def evaluate_case(case: Mapping[str, Any]) -> dict[str, Any]:
         }
 
     elif operation == "personalization_boundary":
-        adapter_mode = payload.get("adapter_mode", "recording")
+        adapter_mode = payload.get("adapter_mode", "recording") if isinstance(payload, Mapping) else None
         if adapter_mode == "fail_on_read":
             evidence_port: PersonalizationEvidencePort = FailOnReadEvidencePort()
-        elif adapter_mode == "recording":
+        elif adapter_mode == "recording" and isinstance(payload.get("stored_evidence", {}), Mapping):
             evidence_port = RecordingEvidencePort(payload.get("stored_evidence"))
+        elif adapter_mode == "recording":
+            result = {"status": "rejected", "reason_code": "stored_evidence_invalid", "read_trace": []}
+            evidence_port = None  # type: ignore[assignment]
         else:
             result = {"status": "rejected", "reason_code": "unknown_adapter_mode", "read_trace": []}
             evidence_port = None  # type: ignore[assignment]
