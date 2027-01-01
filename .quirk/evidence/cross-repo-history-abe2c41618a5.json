@@ -1,0 +1,53 @@
+{
+  "schema_version": "evidence-receipt.v1",
+  "receipt_id": "qreceipt.cross-repo-history-abe2c41618a5",
+  "repository": "Quirk-Systems/quirk-os",
+  "status": "verified",
+  "subject": {
+    "base_commit": "a25a6f230a4cd9422754934672fb9f518b9b043d",
+    "commit": "abe2c41618a50319cba52d500547e9a990b1ed24",
+    "changed_paths": [
+      ".github/workflows/cross-repo-candidate.yml"
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "qclaim.cross-repo-history-abe2c41618a5",
+      "claim_type": "test",
+      "authority_effect": "none",
+      "statement": "The cross-repo candidate workflow checks out full history, as the repository workflow test requires. The repository suite and the cross-repo suite passed locally at this subject. No live sync, human approval or admission is asserted.",
+      "evidence_paths": [
+        ".github/workflows/cross-repo-candidate.yml"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "path": ".github/workflows/cross-repo-candidate.yml",
+      "state": "present",
+      "git_blob": "bd1964cd4cc860b11eac845fffbbb6cc15570da4",
+      "sha256": "sha256:44a6aabf513876b923aae4a3e948466b8ef6be824cf0c7dd045b71e868de0c91"
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "python -B -m unittest discover -s tests -p 'test_*.py'",
+        "result": "pass",
+        "exit_code": 0
+      },
+      {
+        "command": "python -B -m unittest discover -s experiments/cross_repo -p 'test_*.py'",
+        "result": "pass",
+        "exit_code": 0
+      }
+    ],
+    "verified_at": "2027-01-01T08:30:00.275667Z"
+  },
+  "authority": {
+    "admission_effect": "none",
+    "authority_ref": null
+  },
+  "correction": null,
+  "receipt_sha256": "sha256:6a14c97520e740a116c7ce54b2124877ea1888d4eef3f82f9f6fca824c20b728"
+}
