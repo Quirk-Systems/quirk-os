@@ -33,7 +33,7 @@
     "domains": {
       "type": "array",
       "uniqueItems": true,
-      "items": {"enum": ["sync", "research", "classification", "forecasting", "roadmapping", "data_productization", "deployment", "governance", "security"]}
+      "items": {"enum": ["sync", "research", "classification", "forecasting", "roadmapping", "data_productization", "deployment", "governance", "security", "personalization"]}
     },
     "tools": {
       "type": "array",
@@ -127,6 +127,22 @@
               "privacy_review": {"const": "approved"},
               "provenance_complete": {"const": true}
             }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {"requested_status": {"const": "active"}, "domains": {"contains": {"const": "personalization"}}},
+        "required": ["requested_status", "domains"]
+      },
+      "then": {
+        "required": ["admission"],
+        "properties": {
+          "admission": {
+            "type": "object",
+            "required": ["authority_grant_ref"],
+            "properties": {"authority_grant_ref": {"pattern": "^grant\\.personalization\\.[a-z0-9._-]+$"}}
           }
         }
       }

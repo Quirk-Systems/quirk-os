@@ -1,0 +1,302 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quirk.dev/schemas/runtime-scope-grant.schema.json",
+  "title": "Quirk Personalization RuntimeScopeGrant v1",
+  "description": "Content-addressed, default-deny grant naming the exact personalization runtime scope Bryan approved. A valid grant is necessary, never sufficient: scripts/intent_shaper/runtime_scope.py also checks hash, validity window, approver, prerequisite evidence, and the exact request. Generated UI remains false; persistence, settings, memory, Canon, merge, and deployment are not grantable here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "grant_id",
+    "domain",
+    "subject",
+    "decision",
+    "scope",
+    "evidence",
+    "outputs",
+    "execution",
+    "validity",
+    "controls",
+    "generated_ui",
+    "prerequisites",
+    "grant_hash"
+  ],
+  "properties": {
+    "schema_version": {"const": "runtime-scope-grant.v1"},
+    "kind": {"const": "RuntimeScopeGrant"},
+    "grant_id": {"type": "string", "pattern": "^grant\\.personalization\\.[a-z0-9._-]+$"},
+    "domain": {"const": "personalization"},
+    "subject": {"$ref": "#/$defs/subject"},
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision", "decision_ref", "requested_by", "approved_by", "decided_at", "evidence_refs"],
+      "properties": {
+        "decision": {"const": "approved"},
+        "decision_ref": {"type": "string", "minLength": 1},
+        "requested_by": {"$ref": "#/$defs/principal"},
+        "approved_by": {"$ref": "#/$defs/principal"},
+        "decided_at": {"type": "string", "format": "date-time"},
+        "evidence_refs": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["purpose_partitions", "exclusions"],
+      "properties": {
+        "purpose_partitions": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/purpose_partition"}},
+        "exclusions": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/purpose_partition"}}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evidence_classes", "source_adapters"],
+      "properties": {
+        "evidence_classes": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/evidence_class"}},
+        "source_adapters": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/source_adapter"}}
+      }
+    },
+    "outputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sinks", "actions"],
+      "properties": {
+        "sinks": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/grantable_sink"}},
+        "actions": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/grantable_action"}}
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["environment", "model_refs", "tool_refs", "authority_ceiling"],
+      "properties": {
+        "environment": {"$ref": "#/$defs/environment"},
+        "model_refs": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/model_ref"}},
+        "tool_refs": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/tool_ref"}},
+        "authority_ceiling": {"enum": ["observe", "infer", "propose"]}
+      }
+    },
+    "validity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["valid_from", "expires_at", "revoked_at", "revocation_ref"],
+      "properties": {
+        "valid_from": {"type": "string", "format": "date-time"},
+        "expires_at": {"type": "string", "format": "date-time"},
+        "revoked_at": {"type": ["string", "null"], "format": "date-time"},
+        "revocation_ref": {"type": ["string", "null"], "minLength": 1}
+      }
+    },
+    "controls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rate_limit", "cost_ceiling_usd", "stop_conditions", "rollback_ref", "audit"],
+      "properties": {
+        "rate_limit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["max_invocations", "window_seconds"],
+          "properties": {
+            "max_invocations": {"type": "integer", "minimum": 1},
+            "window_seconds": {"type": "integer", "minimum": 1}
+          }
+        },
+        "cost_ceiling_usd": {"type": "number", "minimum": 0},
+        "stop_conditions": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/stop_condition"}},
+        "rollback_ref": {"type": "string", "minLength": 1},
+        "audit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["receipt_required", "audit_sink"],
+          "properties": {
+            "receipt_required": {"const": true},
+            "audit_sink": {"type": "string", "pattern": "^audit\\.[a-z0-9._-]+$"}
+          }
+        }
+      }
+    },
+    "generated_ui": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["allowed"],
+      "properties": {"allowed": {"const": false}}
+    },
+    "prerequisites": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["gate", "evidence_ref", "evidence_sha256"],
+        "properties": {
+          "gate": {"$ref": "#/$defs/prerequisite_gate"},
+          "evidence_ref": {"type": "string", "minLength": 1},
+          "evidence_sha256": {"$ref": "#/$defs/sha256"}
+        }
+      }
+    },
+    "grant_hash": {"$ref": "#/$defs/sha256"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"validity": {"properties": {"revoked_at": {"type": "string"}}, "required": ["revoked_at"]}}, "required": ["validity"]},
+      "then": {"properties": {"validity": {"properties": {"revocation_ref": {"type": "string"}}}}}
+    }
+  ],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "principal": {"type": "string", "pattern": "^(human|agent|service|system)\\.[a-z0-9._-]+$"},
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["manifest_key", "version", "content_hash"],
+      "properties": {
+        "manifest_key": {"type": "string", "pattern": "^(agent|skill|capability|orchestrator)\\.[a-z0-9._-]+$"},
+        "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$"},
+        "content_hash": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "purpose_partition": {"type": "string", "pattern": "^[a-z][a-z0-9_-]*(?:\\.[a-z][a-z0-9_-]*)*$"},
+    "evidence_class": {"enum": ["explicit_current", "purpose_scoped_setting", "explicit_saved", "observed", "inferred", "imported"]},
+    "source_adapter": {"type": "string", "pattern": "^adapter\\.[a-z0-9._-]+$"},
+    "grantable_sink": {"enum": ["personalization_plan_candidate", "adaptation_proposal", "feedback_receipt"]},
+    "protected_sink": {"enum": ["memory", "settings", "canon", "deployment"]},
+    "grantable_action": {
+      "enum": [
+        "read_preferences",
+        "read_profile",
+        "read_persona",
+        "read_history",
+        "compile_personalization_plan",
+        "propose_preference",
+        "emit_feedback_receipt"
+      ]
+    },
+    "protected_action": {
+      "enum": [
+        "persist_preference",
+        "update_memory",
+        "change_settings",
+        "write_canon",
+        "confirm_persona",
+        "activate_skill",
+        "deploy_generated_ui"
+      ]
+    },
+    "environment": {"type": "string", "pattern": "^env\\.[a-z0-9._-]+$"},
+    "model_ref": {"type": "string", "pattern": "^model\\.[a-z0-9._-]+$"},
+    "tool_ref": {"type": "string", "pattern": "^tool\\.[a-z0-9._-]+$"},
+    "stop_condition": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "prerequisite_gate": {"enum": ["QIS-012", "QIS-013", "QIS-014", "QIS-015", "QIS-016", "QIS-017"]},
+    "request": {
+      "title": "Personalization runtime scope request",
+      "description": "One proposed runtime use evaluated against a grant. Protected sinks and actions are representable so they can be denied with a reason code.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subject",
+        "actor",
+        "purpose_partition",
+        "evidence_classes",
+        "source_adapters",
+        "sinks",
+        "actions",
+        "environment",
+        "model_ref",
+        "tool_refs",
+        "authority_ceiling",
+        "generated_ui",
+        "invocations_in_window",
+        "estimated_cost_usd",
+        "triggered_stop_conditions"
+      ],
+      "properties": {
+        "subject": {"$ref": "#/$defs/subject"},
+        "actor": {"$ref": "#/$defs/principal"},
+        "purpose_partition": {"$ref": "#/$defs/purpose_partition"},
+        "evidence_classes": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/evidence_class"}},
+        "source_adapters": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/source_adapter"}},
+        "sinks": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"anyOf": [{"$ref": "#/$defs/grantable_sink"}, {"$ref": "#/$defs/protected_sink"}]}},
+        "actions": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"anyOf": [{"$ref": "#/$defs/grantable_action"}, {"$ref": "#/$defs/protected_action"}]}},
+        "environment": {"$ref": "#/$defs/environment"},
+        "model_ref": {"$ref": "#/$defs/model_ref"},
+        "tool_refs": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/tool_ref"}},
+        "authority_ceiling": {"enum": ["observe", "infer", "propose", "execute_reversible", "enforce_invariant", "execute_protected"]},
+        "generated_ui": {"type": "boolean"},
+        "invocations_in_window": {"type": "integer", "minimum": 0},
+        "estimated_cost_usd": {"type": "number", "minimum": 0},
+        "triggered_stop_conditions": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/stop_condition"}}
+      }
+    },
+    "decision_request": {
+      "title": "Typed blocked request for Bryan's runtime scope decision",
+      "description": "Emitted instead of a grant when the grant or its prerequisite evidence is absent. It lists decisions only Bryan can make and carries no authority.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "kind",
+        "issue_ref",
+        "status",
+        "decider",
+        "grant_path",
+        "reason_codes",
+        "subject",
+        "required_decisions",
+        "prerequisites",
+        "authority_effect"
+      ],
+      "properties": {
+        "schema_version": {"const": "runtime-scope-decision-request.v1"},
+        "kind": {"const": "RuntimeScopeDecisionRequest"},
+        "issue_ref": {"const": "Quirk-Systems/quirk-os#31"},
+        "status": {"const": "blocked"},
+        "decider": {"const": "human.bryan"},
+        "grant_path": {"type": "string", "minLength": 1},
+        "reason_codes": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]*$"}},
+        "subject": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["manifest_key", "runtime_manifest_present"],
+          "properties": {
+            "manifest_key": {"const": "skill.quirk-intent-shaper"},
+            "runtime_manifest_present": {"type": "boolean"}
+          }
+        },
+        "required_decisions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["field", "question", "allowed_values"],
+            "properties": {
+              "field": {"type": "string", "pattern": "^[a-z_]+(?:\\.[a-z_]+)*$"},
+              "question": {"type": "string", "minLength": 1},
+              "allowed_values": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+            }
+          }
+        },
+        "prerequisites": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["gate", "state"],
+            "properties": {
+              "gate": {"$ref": "#/$defs/prerequisite_gate"},
+              "state": {"enum": ["not_pinned", "missing", "drift", "failing", "verified"]}
+            }
+          }
+        },
+        "authority_effect": {"const": "none"}
+      }
+    }
+  }
+}
