@@ -125,7 +125,7 @@ class GitHubApprovalVerifier:
         if entry.get("type") != "blob" or entry.get("mode") not in ("100644", "100755"):
             raise ApprovalError("source must be a regular Git file")
         result = self._get(f"{root}/contents/{quote(path, safe='/')}?ref={revision}")
-        if result.get("type") != "file" or result.get("encoding") != "base64":
+        if not isinstance(result, dict) or result.get("type") != "file" or result.get("encoding") != "base64":
             raise ApprovalError("source must be a regular file")
         if result.get("sha") != entry["sha"]:
             raise ApprovalError("source response does not match immutable Git tree")
