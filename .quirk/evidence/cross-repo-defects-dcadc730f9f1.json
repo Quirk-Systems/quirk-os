@@ -1,0 +1,85 @@
+{
+  "schema_version": "evidence-receipt.v1",
+  "receipt_id": "qreceipt.cross-repo-defects-dcadc730f9f1",
+  "repository": "Quirk-Systems/quirk-os",
+  "status": "verified",
+  "subject": {
+    "base_commit": "f9a256200048153825cce8701c9b883f13499f2f",
+    "commit": "dcadc730f9f1bd1f37d1912dbf1dfe8689e5e1a6",
+    "changed_paths": [
+      "experiments/cross_repo/README.md",
+      "experiments/cross_repo/compiler.py",
+      "experiments/cross_repo/synchronize.py",
+      "experiments/cross_repo/test_compiler.py",
+      "experiments/cross_repo/test_sync.py"
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "qclaim.cross-repo-defects-dcadc730f9f1",
+      "claim_type": "test",
+      "authority_effect": "none",
+      "statement": "Six review findings in the cross-repo experiment are corrected, with regression tests for five behaviours and a documented limit for power loss. At this subject the repository suite ran 524 tests (1 skipped) and the cross-repo suite ran 37 tests, with no failures. No live sync, human approval or admission is asserted.",
+      "evidence_paths": [
+        "experiments/cross_repo/README.md",
+        "experiments/cross_repo/compiler.py",
+        "experiments/cross_repo/synchronize.py",
+        "experiments/cross_repo/test_compiler.py",
+        "experiments/cross_repo/test_sync.py"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "experiments/cross_repo/README.md",
+      "state": "present",
+      "git_blob": "f6e96e597851a5c3d1a0707e8615fcf1bd80117a",
+      "sha256": "sha256:2a4f4be075ae87f3477d614fd97d829dc67e0ffbdbdcbb4a5048ce366d324dba"
+    },
+    {
+      "path": "experiments/cross_repo/compiler.py",
+      "state": "present",
+      "git_blob": "37c7f0b6e9b0619fcd4ce3802acb9cf452694cde",
+      "sha256": "sha256:889dc545018d6a77a0ae7a377bd034d109d33a1783afe200f0755a081b4ff880"
+    },
+    {
+      "path": "experiments/cross_repo/synchronize.py",
+      "state": "present",
+      "git_blob": "aa9f4b0e8ffc4eebb7052ef7b7a9557ca8506f21",
+      "sha256": "sha256:49fb9eab678d1c913ebddb0371a520b7094ff7a174265c10ddfcde21a344c20b"
+    },
+    {
+      "path": "experiments/cross_repo/test_compiler.py",
+      "state": "present",
+      "git_blob": "954d14e5cf6bf61d0d173dde8c09df0064ea965e",
+      "sha256": "sha256:bc1bd3699cde323497e20d2a5bbca338df65e8bfc7eab6377fa605013aa9247a"
+    },
+    {
+      "path": "experiments/cross_repo/test_sync.py",
+      "state": "present",
+      "git_blob": "fbe4c9ec5773388d9654a6a2d5110999b7819391",
+      "sha256": "sha256:07e0e39ae670bb52d1826e9ed1be210404ec31c6c4048db037b6ff67bad3b50e"
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "python -B -m unittest discover -s tests -p 'test_*.py'",
+        "result": "pass",
+        "exit_code": 0
+      },
+      {
+        "command": "python -B -m unittest discover -s experiments/cross_repo -p 'test_*.py'",
+        "result": "pass",
+        "exit_code": 0
+      }
+    ],
+    "verified_at": "2027-01-01T08:39:04.261464Z"
+  },
+  "authority": {
+    "admission_effect": "none",
+    "authority_ref": null
+  },
+  "correction": null,
+  "receipt_sha256": "sha256:36f9aef85116b0bab2cbad2d8980f8a0453b92f7974454ec8d52ba818fe5ecbd"
+}
