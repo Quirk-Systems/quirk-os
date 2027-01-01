@@ -1,0 +1,161 @@
+{
+  "kind": "quirk.competence.selection.v0.1",
+  "mode": "synthetic_fixture",
+  "as_of": 200,
+  "request": {
+    "id": "qcomp-fixture-1",
+    "capability": "validate-transfer",
+    "domain": "synthetic-inventory",
+    "profile": "fixture-profile-v1",
+    "context": "fixture-context-v1",
+    "goal": "deliver",
+    "minimum_samples": 10,
+    "quality_min_bp": 9500,
+    "retained_min_bp": 0,
+    "cost_max_microusd": 10000,
+    "human_seconds_max": 100,
+    "latency_max_ms": 1000,
+    "reviewed_restrictions": []
+  },
+  "status": "proposed",
+  "event": "competence.selection.proposed",
+  "reason": "UNIQUE_NONDOMINATED_CANDIDATE",
+  "authority_effect": "none",
+  "execution": "not_attempted",
+  "recommended": {
+    "provider_id": "rule",
+    "revision": "r1",
+    "evidence_id": "e-rule"
+  },
+  "frontier": [
+    "rule"
+  ],
+  "candidates": [
+    {
+      "provider": {
+        "id": "model",
+        "revision": "r1",
+        "kind": "ai_model",
+        "capabilities": [
+          "validate-transfer"
+        ],
+        "domains": [
+          "synthetic-inventory"
+        ],
+        "source_ref": "synthetic/model",
+        "restrictions": [],
+        "uncertainties": [
+          "synthetic-only"
+        ]
+      },
+      "evidence": [
+        {
+          "id": "e-model",
+          "provider_id": "model",
+          "provider_revision": "r1",
+          "capability": "validate-transfer",
+          "domain": "synthetic-inventory",
+          "profile": "fixture-profile-v1",
+          "context": "fixture-context-v1",
+          "goal": "deliver",
+          "observed_at": 100,
+          "expires_at": 300,
+          "samples": 20,
+          "source_ref": "synthetic/e-model",
+          "restrictions": [],
+          "uncertainties": [
+            "not-real-performance"
+          ],
+          "metrics": {
+            "quality_low_bp": 9800,
+            "quality_high_bp": 10000,
+            "retained_low_bp": 0,
+            "retained_high_bp": 0,
+            "cost_microusd": 500,
+            "human_seconds": 3,
+            "latency_ms": 200
+          }
+        }
+      ],
+      "restrictions": [],
+      "uncertainties": [
+        "not-real-performance",
+        "synthetic-only"
+      ],
+      "eligible": true,
+      "reasons": [],
+      "metrics": {
+        "quality_low_bp": 9800,
+        "quality_high_bp": 10000,
+        "retained_low_bp": 0,
+        "retained_high_bp": 0,
+        "cost_microusd": 500,
+        "human_seconds": 3,
+        "latency_ms": 200
+      }
+    },
+    {
+      "provider": {
+        "id": "rule",
+        "revision": "r1",
+        "kind": "deterministic_function",
+        "capabilities": [
+          "validate-transfer"
+        ],
+        "domains": [
+          "synthetic-inventory"
+        ],
+        "source_ref": "synthetic/rule",
+        "restrictions": [],
+        "uncertainties": [
+          "synthetic-only"
+        ]
+      },
+      "evidence": [
+        {
+          "id": "e-rule",
+          "provider_id": "rule",
+          "provider_revision": "r1",
+          "capability": "validate-transfer",
+          "domain": "synthetic-inventory",
+          "profile": "fixture-profile-v1",
+          "context": "fixture-context-v1",
+          "goal": "deliver",
+          "observed_at": 100,
+          "expires_at": 300,
+          "samples": 20,
+          "source_ref": "synthetic/e-rule",
+          "restrictions": [],
+          "uncertainties": [
+            "not-real-performance"
+          ],
+          "metrics": {
+            "quality_low_bp": 9800,
+            "quality_high_bp": 10000,
+            "retained_low_bp": 0,
+            "retained_high_bp": 0,
+            "cost_microusd": 10,
+            "human_seconds": 1,
+            "latency_ms": 5
+          }
+        }
+      ],
+      "restrictions": [],
+      "uncertainties": [
+        "not-real-performance",
+        "synthetic-only"
+      ],
+      "eligible": true,
+      "reasons": [],
+      "metrics": {
+        "quality_low_bp": 9800,
+        "quality_high_bp": 10000,
+        "retained_low_bp": 0,
+        "retained_high_bp": 0,
+        "cost_microusd": 10,
+        "human_seconds": 1,
+        "latency_ms": 5
+      }
+    }
+  ]
+}

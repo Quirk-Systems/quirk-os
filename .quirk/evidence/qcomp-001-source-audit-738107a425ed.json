@@ -1,0 +1,173 @@
+{
+  "schema_version": "evidence-receipt.v1",
+  "receipt_id": "qreceipt.qcomp-001.source-audit.738107a425ed",
+  "repository": "Quirk-Systems/quirk-os",
+  "status": "verified",
+  "subject": {
+    "base_commit": "80f53905f793751aa47ed4093d5dd035cab608ff",
+    "commit": "738107a425ed08bb3f3e391245af44083dacec08",
+    "changed_paths": [
+      "README.md",
+      "decisions/QCOMP-001-competence-selection-candidate.md",
+      "docs/changelog/2026-12-05-qcomp-001.md",
+      "docs/competence/CONTRACTS.md",
+      "docs/competence/EXPERIMENTS.md",
+      "docs/competence/README.md",
+      "docs/competence/design-tokens.json",
+      "docs/competence/taxonomy.json",
+      "evals/competence/author-synthetic-checks.json",
+      "evals/competence/conformance.mjs",
+      "evals/competence/fixture.mjs",
+      "evals/golden-admission/hold-audit.json",
+      "examples/competence/synthetic-selection.json",
+      "prompts/competence-selection-candidate.md",
+      "schemas/competence-selection-candidate.schema.json",
+      "scripts/competence/selector.mjs"
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "qclaim.qcomp-001.source-audit.738107a425ed",
+      "claim_type": "correction",
+      "authority_effect": "none",
+      "statement": "The release-evidence inventory now includes the candidate QCOMP-001 decision record; all 16 holds remain unverified. Hosted Golden Gates job 145981060776 ran six admission-workplan tests and all passed, including the previously failing inventory coverage assertion. Hosted Sync Control Plane Conformance job 145981172747 ran 460 repository Python tests (459 passed, one skipped). Both checked out synthetic merge 9b4e8f257f4d55dbfad0bed524477691f679f634; GitHub comparison from subject 738107a425ed08bb3f3e391245af44083dacec08 to that merge reports zero changed paths. All sixteen changed file blobs are bound below. These Python checks and artifact identities do not establish the JavaScript selector's Node conformance, live provider performance, admission, independent review, or execution authority. Prior author-isolate synthetic evidence is distinct. Golden Gates: https://github.com/Quirk-Systems/quirk-os/actions/runs/47617560246. Sync conformance: https://github.com/Quirk-Systems/quirk-os/actions/runs/47617560177.",
+      "evidence_paths": [
+        "README.md",
+        "decisions/QCOMP-001-competence-selection-candidate.md",
+        "docs/changelog/2026-12-05-qcomp-001.md",
+        "docs/competence/CONTRACTS.md",
+        "docs/competence/EXPERIMENTS.md",
+        "docs/competence/README.md",
+        "docs/competence/design-tokens.json",
+        "docs/competence/taxonomy.json",
+        "evals/competence/author-synthetic-checks.json",
+        "evals/competence/conformance.mjs",
+        "evals/competence/fixture.mjs",
+        "evals/golden-admission/hold-audit.json",
+        "examples/competence/synthetic-selection.json",
+        "prompts/competence-selection-candidate.md",
+        "schemas/competence-selection-candidate.schema.json",
+        "scripts/competence/selector.mjs"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "README.md",
+      "state": "present",
+      "git_blob": "5c94db6a7709069f15d0e5c442c044938224e825",
+      "sha256": "sha256:8d13f200b8c7a233cfc3b458a3156af1a28df115cff6730f19fb238d2858f31b"
+    },
+    {
+      "path": "decisions/QCOMP-001-competence-selection-candidate.md",
+      "state": "present",
+      "git_blob": "2e1a294f8865b60c5f9cc5f6d834837ab9c11de7",
+      "sha256": "sha256:946fd0e9e1b3f4432353f6bf8c60460977340da1b0a08977b82f59e2606e611c"
+    },
+    {
+      "path": "docs/changelog/2026-12-05-qcomp-001.md",
+      "state": "present",
+      "git_blob": "ac3d1975714feab441a4070113da83dfdc2e13fa",
+      "sha256": "sha256:20b31995cac6346f5ebbcda52a428e45d4aca4e724a60310bbbab7d28b553c08"
+    },
+    {
+      "path": "docs/competence/CONTRACTS.md",
+      "state": "present",
+      "git_blob": "2523d63690097228eddd5b3b9f811792bc5ac83c",
+      "sha256": "sha256:de5df53f38ede9797146e2447ba5a71d51429dc163a8b1a77e485fbae5673eec"
+    },
+    {
+      "path": "docs/competence/EXPERIMENTS.md",
+      "state": "present",
+      "git_blob": "84da72c46a5e59dfc96792634fe95b344ec9ef24",
+      "sha256": "sha256:e83682245ada0ef3e90c19de0ee7914b873b03265f4c6d8cb78410ec428db306"
+    },
+    {
+      "path": "docs/competence/README.md",
+      "state": "present",
+      "git_blob": "cee36d936df5ed5273a51c401ee49bc0518c6453",
+      "sha256": "sha256:a76cc2b11dba1b76a09341e2a46b24914088941d54bb546bc342b39b53f915a7"
+    },
+    {
+      "path": "docs/competence/design-tokens.json",
+      "state": "present",
+      "git_blob": "843b88991c925410c795010e2f8e49e3aa910580",
+      "sha256": "sha256:5180acdfa5cbbc075db5bc83d0642cdc3cda71c088b258efe77c0f638045b6ed"
+    },
+    {
+      "path": "docs/competence/taxonomy.json",
+      "state": "present",
+      "git_blob": "fe81de294670448799da7ebff40ae721c3baa56e",
+      "sha256": "sha256:6112ec305e58bc01ce163904e32af483d118e73db8388225d64330e562a5103a"
+    },
+    {
+      "path": "evals/competence/author-synthetic-checks.json",
+      "state": "present",
+      "git_blob": "2aa41c366df2717ea85d0f29259c44de370932dc",
+      "sha256": "sha256:9c072a3ecec28950b9003079e8d6aacff1c4cc7f7e89a40e157e5ed6b32cfcb0"
+    },
+    {
+      "path": "evals/competence/conformance.mjs",
+      "state": "present",
+      "git_blob": "d1a56cf0a53a6c639f17f0331dae32d54eddfe78",
+      "sha256": "sha256:e8a35e182be1135803955ff88b3bfc07e1db3dd6d51e8b07854c60f5531ee087"
+    },
+    {
+      "path": "evals/competence/fixture.mjs",
+      "state": "present",
+      "git_blob": "898f976d2c25f83a08e27c8ac7103b6a5c82c215",
+      "sha256": "sha256:2bd43080f932e113eaa43430ae4eab3de502b788d192d111f9bea75cbdf6a5b6"
+    },
+    {
+      "path": "evals/golden-admission/hold-audit.json",
+      "state": "present",
+      "git_blob": "e8f981d32151231e5eed974791d0edb5f79a37a6",
+      "sha256": "sha256:91a71098e8e8e66ae54c41ad53ed297d4f7d6abd520fe5903ad2114424c406c0"
+    },
+    {
+      "path": "examples/competence/synthetic-selection.json",
+      "state": "present",
+      "git_blob": "4db01ce251df685c4288fafeda84b535dfc63b37",
+      "sha256": "sha256:4f7e007565b1ea925b8cda1233140614924b8ce151ec55f819e2ff16331e0d9a"
+    },
+    {
+      "path": "prompts/competence-selection-candidate.md",
+      "state": "present",
+      "git_blob": "3b980f885bb005f56b4f9f3cc6e97d206b6bc710",
+      "sha256": "sha256:63d110da309d573343d05fd6adad481a72db8fadbad9caa870aae609d1c6cc37"
+    },
+    {
+      "path": "schemas/competence-selection-candidate.schema.json",
+      "state": "present",
+      "git_blob": "977a6c75f7705a2e344c72f5afcf740fa63da8ab",
+      "sha256": "sha256:ca4b914c8e2e78302e9c6fe33004e0a0bf7014f47eac787cd4bda8c39ddf7f3f"
+    },
+    {
+      "path": "scripts/competence/selector.mjs",
+      "state": "present",
+      "git_blob": "1ad66469b2c35b9231cc1fa5d30113f95243015f",
+      "sha256": "sha256:98d79e5d25f59aaeee5c1e630c65f00d32ec1af706df6969c22b8d24cc6b8937"
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "python -m unittest tests.test_admission_workplan -v",
+        "result": "pass",
+        "exit_code": 0
+      },
+      {
+        "command": "python -m unittest discover -s tests -p 'test_*.py' -v",
+        "result": "pass",
+        "exit_code": 0
+      }
+    ],
+    "verified_at": "2026-12-06T06:23:05Z"
+  },
+  "authority": {
+    "admission_effect": "none",
+    "authority_ref": null
+  },
+  "correction": null,
+  "receipt_sha256": "sha256:e74c2f3e39d36c45d4415d2dc81a94ec136262fd88fde63284ee8617061fe078"
+}
