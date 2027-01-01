@@ -88,3 +88,7 @@ per task, and an unfilled independent-review template. Run
 `python scripts/validate_agent_real_tasks.py check` for construction checks.
 It intentionally reports zero eligible asserted pairs until actual independent
 reviews are supplied. It does not replace or relabel the synthetic fixtures above.
+
+## Completion evidence
+
+[Compare valid, challenged and rechecked records](TRANSITIONS.md) with the same driver across two grader revisions.
