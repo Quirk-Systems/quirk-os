@@ -1,0 +1,191 @@
+{
+  "schema_version": "evidence-receipt.v1",
+  "receipt_id": "qreceipt.cross-repo-clean-a052d71d7500",
+  "repository": "Quirk-Systems/quirk-os",
+  "status": "verified",
+  "subject": {
+    "base_commit": "3d4f97312b50c6afbd79ff47176e929315fb0062",
+    "commit": "a052d71d7500e233394edec9229f91e4541f6e3b",
+    "changed_paths": [
+      ".github/workflows/cross-repo-candidate.yml",
+      "README.md",
+      "docs/cross-repo/CONTINUATION-REVIEW.md",
+      "docs/cross-repo/CONTINUATION.md",
+      "docs/cross-repo/IMPROVEMENT-LOOP.md",
+      "docs/cross-repo/PLAN.md",
+      "docs/cross-repo/REVIEW.md",
+      "docs/cross-repo/evidence-bundle.json",
+      "docs/cross-repo/repository-census.json",
+      "experiments/cross_repo/README.md",
+      "experiments/cross_repo/capability.json",
+      "experiments/cross_repo/compiler.py",
+      "experiments/cross_repo/source.json",
+      "experiments/cross_repo/styles/framework-bridge.css",
+      "experiments/cross_repo/styles/quirk.css",
+      "experiments/cross_repo/styles/style-lock.json",
+      "experiments/cross_repo/styles/tokens.json",
+      "experiments/cross_repo/synchronize.py",
+      "experiments/cross_repo/test_compiler.py",
+      "experiments/cross_repo/test_sync.py"
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "qclaim.cross-repo-clean-a052d71d7500",
+      "claim_type": "test",
+      "authority_effect": "none",
+      "statement": "The cross-repo suite passed locally on the single-commit branch. All listed files are bound to the PR diff. Earlier receipts were bound to replaced commits and are not carried forward. No live sync, human approval or admission is asserted.",
+      "evidence_paths": [
+        "experiments/cross_repo/README.md",
+        "experiments/cross_repo/capability.json",
+        "experiments/cross_repo/compiler.py",
+        "experiments/cross_repo/source.json",
+        "experiments/cross_repo/styles/framework-bridge.css",
+        "experiments/cross_repo/styles/quirk.css",
+        "experiments/cross_repo/styles/style-lock.json",
+        "experiments/cross_repo/styles/tokens.json",
+        "experiments/cross_repo/synchronize.py",
+        "experiments/cross_repo/test_compiler.py",
+        "experiments/cross_repo/test_sync.py"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "path": ".github/workflows/cross-repo-candidate.yml",
+      "state": "present",
+      "git_blob": "a8fe0eb83ea0dc524c4735b183384342ec9b3ce0",
+      "sha256": "sha256:32462df4737229ec82f11a3728b6f2453d26fb5e979052dc01a99d79c933003a"
+    },
+    {
+      "path": "README.md",
+      "state": "present",
+      "git_blob": "198103850a7c2c294db88a3e8d0aa8e1cfb79c09",
+      "sha256": "sha256:601ea8f366f44baf1d05e86f08b90e732fbaba36061d5460d09acde61f2334c1"
+    },
+    {
+      "path": "docs/cross-repo/CONTINUATION-REVIEW.md",
+      "state": "present",
+      "git_blob": "da904819f3f08f9549439065e9148e6bb55a597f",
+      "sha256": "sha256:adb4915fa98aa00f4ad755cf3281bd3c081e618f21d6fd225dc57fed33ab3688"
+    },
+    {
+      "path": "docs/cross-repo/CONTINUATION.md",
+      "state": "present",
+      "git_blob": "476e5212ab0b95b5c2e5d8bb7f470429e569d5b1",
+      "sha256": "sha256:3fb1023f775393b0ac71f450bbc9d09b27131187d7a4faae9a44b9965a9348b7"
+    },
+    {
+      "path": "docs/cross-repo/IMPROVEMENT-LOOP.md",
+      "state": "present",
+      "git_blob": "7ff06a5b831c939a3108f097899bbd09a30778e7",
+      "sha256": "sha256:1ef31cbbb51e65b56788d6f7aa109be7537130f1c1fe1c6ad8d21b781b755436"
+    },
+    {
+      "path": "docs/cross-repo/PLAN.md",
+      "state": "present",
+      "git_blob": "c4e8a665ffb53e378c6429de683b0d24e976d7da",
+      "sha256": "sha256:31a8c2ff2bc6e58d6cb848cf8c1735987158156d882460d8b2258eaffab4495a"
+    },
+    {
+      "path": "docs/cross-repo/REVIEW.md",
+      "state": "present",
+      "git_blob": "39152ed1fbcf012b201df585538095e5e2cfcec9",
+      "sha256": "sha256:96b883d6f24cdcbe07574073a523549be8239d116cd989cbf490ed6b1f438b44"
+    },
+    {
+      "path": "docs/cross-repo/evidence-bundle.json",
+      "state": "present",
+      "git_blob": "0abb69bc0f992e4ea82d3590fcb56d05896cba81",
+      "sha256": "sha256:bd0b6acdf1c67cb2cf0fe4e01b4cd989ea00d0ff938d4b276df4b696c059770c"
+    },
+    {
+      "path": "docs/cross-repo/repository-census.json",
+      "state": "present",
+      "git_blob": "5b6aa4a52ba38b3dfdfdd52dc1e7f86b59e38c3e",
+      "sha256": "sha256:973d40a79c49847f7f4ef35f320efa9b4a6330c718df47d468423029afc87ff7"
+    },
+    {
+      "path": "experiments/cross_repo/README.md",
+      "state": "present",
+      "git_blob": "f8136c02e7f4e20a786f05e01caf72aa3edb8146",
+      "sha256": "sha256:c0b862e151382ce4933cc18e05b18e0e336c7659796a335ee5d968fc914fe88a"
+    },
+    {
+      "path": "experiments/cross_repo/capability.json",
+      "state": "present",
+      "git_blob": "dcd4680877f0d4a2f749dae54d75aac38595ab75",
+      "sha256": "sha256:c94d4a2b0cc5f71bf7d0e1833322af175187c364db4c1f5c0a4da1949cb13a4b"
+    },
+    {
+      "path": "experiments/cross_repo/compiler.py",
+      "state": "present",
+      "git_blob": "3bedc3b1fc1bff73d180c531c0af716f29578009",
+      "sha256": "sha256:5c4ba9677f3497a0e6ec011f659af9d68db7976ae8cd616ed08f012e69ea0353"
+    },
+    {
+      "path": "experiments/cross_repo/source.json",
+      "state": "present",
+      "git_blob": "3e429863c1839fbf976aea4358913359b85e2211",
+      "sha256": "sha256:2e5be3bfcd311cc06e5ed772203c3c2238c4e97471c242f54a667517179b2d17"
+    },
+    {
+      "path": "experiments/cross_repo/styles/framework-bridge.css",
+      "state": "present",
+      "git_blob": "909b9d3e8081c8d5c4d82606d6c28e4a06d39d52",
+      "sha256": "sha256:bbd0bad7e831fe4ec9b028fe235434ad8822aebc09a089c5974b08c898378e45"
+    },
+    {
+      "path": "experiments/cross_repo/styles/quirk.css",
+      "state": "present",
+      "git_blob": "d65034c3865d17dd201a327e8079fac719c0f47d",
+      "sha256": "sha256:9dbcfd6d6f5b9736837fba44c36e24acf395f3e7e96e0c2e0f2f7cad7e2f0b55"
+    },
+    {
+      "path": "experiments/cross_repo/styles/style-lock.json",
+      "state": "present",
+      "git_blob": "5c656cb646ce1131eb7cf40c52ec184cdd0769dc",
+      "sha256": "sha256:e8a24589c582f02b0396e66ed22bf71d464db47477d29b272eb401d7ff2f5a8c"
+    },
+    {
+      "path": "experiments/cross_repo/styles/tokens.json",
+      "state": "present",
+      "git_blob": "e0c7abd4126929dbcbe9ed36a9a472cf7a888cb4",
+      "sha256": "sha256:d0f0d424dd0f1d7e9e782813300b6b4187f549f3f0827475c6a449484b07ab49"
+    },
+    {
+      "path": "experiments/cross_repo/synchronize.py",
+      "state": "present",
+      "git_blob": "d21238daa821a0ea3c33e99d098e6c73decbd417",
+      "sha256": "sha256:1cfd8c9c9aeb83304644977fac3ae8e1ae2e34201220d2804be9c4a4d95f882e"
+    },
+    {
+      "path": "experiments/cross_repo/test_compiler.py",
+      "state": "present",
+      "git_blob": "5905f8a3a08e4441a7f3119956d85e5591c91ebc",
+      "sha256": "sha256:ea17614a99c7a9da7af7514fedf29af9a2d94baf44f5977fadb20fee68d0ad06"
+    },
+    {
+      "path": "experiments/cross_repo/test_sync.py",
+      "state": "present",
+      "git_blob": "4ea3f590ea58ee7258d7b48d690bb74e1a16a089",
+      "sha256": "sha256:aa345eb524a2215761bfd35a980cc99dac44c2cf55853429acc62f994faa46b4"
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "python -B -m unittest discover -s experiments/cross_repo -p 'test_*.py' -v",
+        "result": "pass",
+        "exit_code": 0
+      }
+    ],
+    "verified_at": "2027-01-01T08:25:28.144337Z"
+  },
+  "authority": {
+    "admission_effect": "none",
+    "authority_ref": null
+  },
+  "correction": null,
+  "receipt_sha256": "sha256:f22ab5c54fc3ae3a733e48eabcac09596ae8b142dc98c6820b2ba06b92662283"
+}
