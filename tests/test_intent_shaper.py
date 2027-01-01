@@ -539,5 +539,144 @@ class IntentShaperContractTests(unittest.TestCase):
                     self.assertFalse(evaluate_case(reduced)["passed"])
 
 
+class RuntimeScopeGrantTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.schema = json.loads((REPO / "schemas/runtime-scope-grant.schema.json").read_text())
+        cls.suite = json.loads((REPO / "evals/intent-shaper/runtime-scope-cases.json").read_text())
+        cls.manifest_schema = json.loads((REPO / "schemas/runtime-manifest.schema.json").read_text())
+
+    def test_schema_vocabulary_matches_evaluator(self) -> None:
+        from intent_shaper import runtime_scope as rs
+        from intent_shaper.policy import SOURCE_RANK
+
+        Draft202012Validator.check_schema(self.schema)
+        defs = self.schema["$defs"]
+        self.assertEqual(set(SOURCE_RANK), set(defs["evidence_class"]["enum"]))
+        self.assertEqual(set(rs.EVIDENCE_CLASSES), set(defs["evidence_class"]["enum"]))
+        self.assertEqual(list(rs.GRANTABLE_SINKS), defs["grantable_sink"]["enum"])
+        self.assertEqual(list(rs.PROTECTED_SINKS), defs["protected_sink"]["enum"])
+        self.assertEqual(list(rs.GRANTABLE_ACTIONS), defs["grantable_action"]["enum"])
+        self.assertEqual(list(rs.PROTECTED_ACTIONS), defs["protected_action"]["enum"])
+        self.assertEqual(list(rs.REQUIRED_GATES), defs["prerequisite_gate"]["enum"])
+        self.assertEqual(
+            list(rs.GRANTABLE_CEILINGS),
+            self.schema["properties"]["execution"]["properties"]["authority_ceiling"]["enum"],
+        )
+        self.assertEqual(list(rs.AUTHORITY_LADDER), defs["request"]["properties"]["authority_ceiling"]["enum"])
+        self.assertEqual(list(rs.AUTHORITY_LADDER), self.manifest_schema["properties"]["authority_ceiling"]["enum"])
+
+    def test_fixtures_pass_and_exercise_every_reason_code(self) -> None:
+        from validate_intent_shaper import evaluate_runtime_scope_suite
+
+        results, errors = evaluate_runtime_scope_suite(self.suite, self.schema)
+        self.assertEqual([], errors)
+        self.assertEqual(43, len(results))
+        self.assertEqual(["QIS-018-P01"], [r["id"] for r in results if r["actual"]["status"] == "authorized"])
+
+        trimmed = copy.deepcopy(self.suite)
+        trimmed["cases"] = [case for case in trimmed["cases"] if "STOP_CONDITION_TRIGGERED" not in case["expected"]["reason_codes"]]
+        _, errors = evaluate_runtime_scope_suite(trimmed, self.schema)
+        self.assertEqual(["runtime_scope:uncovered_reason_code:STOP_CONDITION_TRIGGERED"], errors)
+
+    def test_fixture_cases_reject_unexpected_fields(self) -> None:
+        from intent_shaper.runtime_scope import materialize_cases
+
+        suite = copy.deepcopy(self.suite)
+        suite["cases"][1]["second_patch"] = {"path": ["as_of"], "value": "2027-01-01T13:00:00Z"}
+        with self.assertRaisesRegex(ValueError, "unexpected or missing fixture fields"):
+            materialize_cases(suite)
+
+    def test_repository_without_grant_emits_typed_decision_request(self) -> None:
+        from datetime import datetime, timezone
+        import tempfile
+
+        from intent_shaper.runtime_scope import decision_request_schema_errors
+        from validate_intent_shaper import evaluate_repository_grant
+
+        with tempfile.TemporaryDirectory() as directory:
+            repository_grant, request, errors = evaluate_repository_grant(
+                Path(directory), self.schema, datetime(2027, 1, 1, tzinfo=timezone.utc)
+            )
+        self.assertEqual([], errors)
+        self.assertFalse(repository_grant["present"])
+        self.assertEqual(["GRANT_MISSING"], repository_grant["reason_codes"])
+        self.assertEqual([], decision_request_schema_errors(request, self.schema))
+        self.assertEqual(("blocked", "human.bryan", "none"), (request["status"], request["decider"], request["authority_effect"]))
+        self.assertFalse(request["subject"]["runtime_manifest_present"])
+        self.assertEqual({"not_pinned"}, {item["state"] for item in request["prerequisites"]})
+        decisions = {item["field"]: item["allowed_values"] for item in request["required_decisions"]}
+        self.assertEqual(["observe", "infer", "propose"], decisions["execution.authority_ceiling"])
+        self.assertNotIn("memory", decisions["outputs.sinks"])
+        self.assertNotIn("update_memory", decisions["outputs.actions"])
+
+    def test_repository_evidence_never_satisfies_a_gate_yet(self) -> None:
+        import hashlib
+        import tempfile
+
+        from intent_shaper.runtime_scope import observe_repository_prerequisites
+
+        passing = (REPO / "evals/qis-agent-harness/receipt.valid-provenance.json").read_bytes()
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "evidence").mkdir()
+            (root / "evidence/pass.json").write_bytes(passing)
+            prerequisites = [
+                {"gate": "QIS-012", "evidence_ref": "evidence/pass.json"},
+                {"gate": "QIS-013", "evidence_ref": "evidence/absent.json"},
+            ]
+            observed = observe_repository_prerequisites({"prerequisites": prerequisites}, root)
+
+        self.assertEqual(
+            {"QIS-012": {"sha256": hashlib.sha256(passing).hexdigest(), "verdict": "NOT_GATE_EVIDENCE"}},
+            observed,
+        )
+
+    def test_non_finite_numbers_are_refused(self) -> None:
+        from datetime import datetime, timezone
+
+        from intent_shaper.runtime_scope import evaluate_runtime_scope, grant_hash, materialize_cases
+
+        base = materialize_cases(self.suite)[0]["input"]
+        as_of = datetime(2027, 1, 1, 12, tzinfo=timezone.utc)
+        request = copy.deepcopy(base["request"])
+        request["estimated_cost_usd"] = float("nan")
+        result = evaluate_runtime_scope(base["grant"], request, as_of=as_of,
+                                        observed_prerequisites=base["prerequisite_evidence"])
+        self.assertEqual(["REQUEST_SCHEMA_INVALID"], result["reason_codes"])
+
+        grant = copy.deepcopy(base["grant"])
+        grant["controls"]["cost_ceiling_usd"] = float("inf")
+        grant["grant_hash"] = grant_hash(grant)
+        result = evaluate_runtime_scope(grant, base["request"], as_of=as_of,
+                                        observed_prerequisites=base["prerequisite_evidence"])
+        self.assertEqual(["GRANT_SCHEMA_INVALID"], result["reason_codes"])
+
+    def test_agent_manifests_cannot_claim_personalization_yet(self) -> None:
+        agent_schema = json.loads((REPO / "schemas/agent-manifest.schema.json").read_text())
+        domains = {**agent_schema["properties"]["domains"], "$ref": "#/runtime_domains"}
+        schema = {"$defs": {}, "runtime_domains": self.manifest_schema["properties"]["domains"], **domains}
+        validator = Draft202012Validator(schema)
+        self.assertEqual([], list(validator.iter_errors(["sync"])))
+        self.assertTrue(list(validator.iter_errors(["sync", "personalization"])))
+
+    def test_active_personalization_manifest_requires_personalization_grant(self) -> None:
+        from sync_control_plane.content import validate_manifest_shape
+
+        validator = Draft202012Validator(self.manifest_schema, format_checker=FormatChecker())
+        manifest = json.loads((REPO / "evals/sync-control-plane/valid-active-manifest.json").read_text())
+        manifest["domains"] = ["personalization"]
+        errors = list(validator.iter_errors(manifest))
+        self.assertTrue(any(list(error.path) == ["admission", "authority_grant_ref"] for error in errors))
+
+        manifest["admission"]["authority_grant_ref"] = "grant.personalization.intent-shaper-work-review"
+        self.assertEqual([], list(validator.iter_errors(manifest)))
+        validate_manifest_shape(manifest)
+
+        candidate = copy.deepcopy(manifest)
+        candidate.update(status="candidate", requested_status="candidate", admission=None)
+        self.assertEqual([], list(validator.iter_errors(candidate)))
+
+
 if __name__ == "__main__":
     unittest.main()

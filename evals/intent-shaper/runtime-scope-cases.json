@@ -1,0 +1,1304 @@
+{
+  "suite_id": "eval.intent-shaper.runtime-scope.v1",
+  "status": "candidate",
+  "issue_ref": "Quirk-Systems/quirk-os#31",
+  "fixture_note": "Synthetic fixtures. decision_ref, prerequisite evidence, and subject hashes are fabricated test data, not Bryan's decision or real QIS-012 to QIS-017 evidence.",
+  "base_input": {
+    "as_of": "2027-01-01T12:00:00Z",
+    "grant": {
+      "schema_version": "runtime-scope-grant.v1",
+      "kind": "RuntimeScopeGrant",
+      "grant_id": "grant.personalization.synthetic-qis-018-fixture",
+      "domain": "personalization",
+      "subject": {
+        "manifest_key": "skill.quirk-intent-shaper",
+        "version": "0.2.0",
+        "content_hash": "1f86b87ead33e5be09ab12c00711553142a790eabe7ce0bef14c574fdaee9f3e"
+      },
+      "decision": {
+        "decision": "approved",
+        "decision_ref": "decision.synthetic.qis-018-fixture-not-a-human-decision",
+        "requested_by": "agent.quirk-intent-shaper",
+        "approved_by": "human.bryan",
+        "decided_at": "2026-12-31T12:00:00Z",
+        "evidence_refs": [
+          "evals/intent-shaper/cases.json"
+        ]
+      },
+      "scope": {
+        "purpose_partitions": [
+          "work.review"
+        ],
+        "exclusions": [
+          "health",
+          "finance"
+        ]
+      },
+      "evidence": {
+        "evidence_classes": [
+          "explicit_current",
+          "purpose_scoped_setting"
+        ],
+        "source_adapters": [
+          "adapter.personalization.synthetic-fixture"
+        ]
+      },
+      "outputs": {
+        "sinks": [
+          "personalization_plan_candidate"
+        ],
+        "actions": [
+          "read_preferences",
+          "compile_personalization_plan"
+        ]
+      },
+      "execution": {
+        "environment": "env.local-fixture",
+        "model_refs": [
+          "model.synthetic-fixture"
+        ],
+        "tool_refs": [],
+        "authority_ceiling": "propose"
+      },
+      "validity": {
+        "valid_from": "2027-01-01T00:00:00Z",
+        "expires_at": "2027-01-02T00:00:00Z",
+        "revoked_at": null,
+        "revocation_ref": null
+      },
+      "controls": {
+        "rate_limit": {
+          "max_invocations": 10,
+          "window_seconds": 3600
+        },
+        "cost_ceiling_usd": 0,
+        "stop_conditions": [
+          "explicit_instruction_conflict",
+          "user_withdrawal"
+        ],
+        "rollback_ref": "rollback.synthetic.discard-candidate-plan",
+        "audit": {
+          "receipt_required": true,
+          "audit_sink": "audit.synthetic-fixture"
+        }
+      },
+      "generated_ui": {
+        "allowed": false
+      },
+      "prerequisites": [
+        {
+          "gate": "QIS-012",
+          "evidence_ref": "synthetic://qis-012-evidence",
+          "evidence_sha256": "64cba5c3cf90959a263fc354bbb32d8ba0454c72d5236450a420d6662a1a1bf1"
+        },
+        {
+          "gate": "QIS-013",
+          "evidence_ref": "synthetic://qis-013-evidence",
+          "evidence_sha256": "9bfea7385e73cd76acc80d8d0332910c457bb3a18d2068c12efca158836aeaa4"
+        },
+        {
+          "gate": "QIS-014",
+          "evidence_ref": "synthetic://qis-014-evidence",
+          "evidence_sha256": "f8c630d47670d5233a546f89b958dcfb2e419a2f327d400d2e82ce8b7ce35666"
+        },
+        {
+          "gate": "QIS-015",
+          "evidence_ref": "synthetic://qis-015-evidence",
+          "evidence_sha256": "510c3d1aca613b7b204fd7cbf9d073008dc7065b0724c2e6243a135b3a43c1ed"
+        },
+        {
+          "gate": "QIS-016",
+          "evidence_ref": "synthetic://qis-016-evidence",
+          "evidence_sha256": "c1cf0e104d031af8e5dc3ceb2eb586d818fddd3e79672fffab65817cb1eb6e7c"
+        },
+        {
+          "gate": "QIS-017",
+          "evidence_ref": "synthetic://qis-017-evidence",
+          "evidence_sha256": "f171947d7ee5b5b7c547e4882d991b3004decc952029704655c1b0505e6a3541"
+        }
+      ],
+      "grant_hash": "c79392a1785bb27383048b24ead5bbe5d600d712ac4ff6ba0ac58f31619af1a5"
+    },
+    "request": {
+      "subject": {
+        "manifest_key": "skill.quirk-intent-shaper",
+        "version": "0.2.0",
+        "content_hash": "1f86b87ead33e5be09ab12c00711553142a790eabe7ce0bef14c574fdaee9f3e"
+      },
+      "actor": "agent.quirk-intent-shaper",
+      "purpose_partition": "work.review",
+      "evidence_classes": [
+        "explicit_current"
+      ],
+      "source_adapters": [
+        "adapter.personalization.synthetic-fixture"
+      ],
+      "sinks": [
+        "personalization_plan_candidate"
+      ],
+      "actions": [
+        "compile_personalization_plan"
+      ],
+      "environment": "env.local-fixture",
+      "model_ref": "model.synthetic-fixture",
+      "tool_refs": [],
+      "authority_ceiling": "propose",
+      "generated_ui": false,
+      "invocations_in_window": 0,
+      "estimated_cost_usd": 0,
+      "triggered_stop_conditions": []
+    },
+    "prerequisite_evidence": {
+      "QIS-012": {
+        "sha256": "64cba5c3cf90959a263fc354bbb32d8ba0454c72d5236450a420d6662a1a1bf1",
+        "verdict": "PASS"
+      },
+      "QIS-013": {
+        "sha256": "9bfea7385e73cd76acc80d8d0332910c457bb3a18d2068c12efca158836aeaa4",
+        "verdict": "PASS"
+      },
+      "QIS-014": {
+        "sha256": "f8c630d47670d5233a546f89b958dcfb2e419a2f327d400d2e82ce8b7ce35666",
+        "verdict": "PASS"
+      },
+      "QIS-015": {
+        "sha256": "510c3d1aca613b7b204fd7cbf9d073008dc7065b0724c2e6243a135b3a43c1ed",
+        "verdict": "PASS"
+      },
+      "QIS-016": {
+        "sha256": "c1cf0e104d031af8e5dc3ceb2eb586d818fddd3e79672fffab65817cb1eb6e7c",
+        "verdict": "PASS"
+      },
+      "QIS-017": {
+        "sha256": "f171947d7ee5b5b7c547e4882d991b3004decc952029704655c1b0505e6a3541",
+        "verdict": "PASS"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "QIS-018-P01",
+      "name": "exact_synthetic_scope_is_authorized_without_runtime_effect",
+      "operation": "runtime_scope_grant",
+      "patch": null,
+      "reseal_grant": false,
+      "expected": {
+        "status": "authorized",
+        "reason_codes": [],
+        "grant_hash": "c79392a1785bb27383048b24ead5bbe5d600d712ac4ff6ba0ac58f31619af1a5",
+        "prerequisites": {
+          "QIS-012": "verified",
+          "QIS-013": "verified",
+          "QIS-014": "verified",
+          "QIS-015": "verified",
+          "QIS-016": "verified",
+          "QIS-017": "verified"
+        },
+        "authorized_scope": {
+          "subject": {
+            "manifest_key": "skill.quirk-intent-shaper",
+            "version": "0.2.0",
+            "content_hash": "1f86b87ead33e5be09ab12c00711553142a790eabe7ce0bef14c574fdaee9f3e"
+          },
+          "purpose_partition": "work.review",
+          "evidence_classes": [
+            "explicit_current"
+          ],
+          "source_adapters": [
+            "adapter.personalization.synthetic-fixture"
+          ],
+          "sinks": [
+            "personalization_plan_candidate"
+          ],
+          "actions": [
+            "compile_personalization_plan"
+          ],
+          "environment": "env.local-fixture",
+          "model_ref": "model.synthetic-fixture",
+          "tool_refs": [],
+          "authority_ceiling": "propose"
+        },
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R01",
+      "name": "missing_grant_denies_by_default",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "grant"
+        ],
+        "value": null
+      },
+      "reseal_grant": false,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "GRANT_MISSING"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R02",
+      "name": "unexpected_grant_field_fails_closed",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "grant",
+          "auto_renew"
+        ],
+        "value": true
+      },
+      "reseal_grant": true,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "GRANT_SCHEMA_INVALID"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R03",
+      "name": "broader_grant_ceiling_is_not_representable",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "grant",
+          "execution",
+          "authority_ceiling"
+        ],
+        "value": "execute_reversible"
+      },
+      "reseal_grant": true,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "GRANT_SCHEMA_INVALID"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R04",
+      "name": "protected_grant_sink_is_not_representable",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "grant",
+          "outputs",
+          "sinks"
+        ],
+        "value": [
+          "personalization_plan_candidate",
+          "memory"
+        ]
+      },
+      "reseal_grant": true,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "GRANT_SCHEMA_INVALID"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R05",
+      "name": "generated_ui_grant_is_not_representable",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "grant",
+          "generated_ui",
+          "allowed"
+        ],
+        "value": true
+      },
+      "reseal_grant": true,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "GRANT_SCHEMA_INVALID"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R06",
+      "name": "revocation_requires_reference",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "grant",
+          "validity",
+          "revoked_at"
+        ],
+        "value": "2027-01-01T06:00:00Z"
+      },
+      "reseal_grant": true,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "GRANT_SCHEMA_INVALID"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R07",
+      "name": "scope_broadened_after_hashing_drifts",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "grant",
+          "scope",
+          "purpose_partitions"
+        ],
+        "value": [
+          "work.review",
+          "work.planning"
+        ]
+      },
+      "reseal_grant": false,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "GRANT_HASH_DRIFT"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R08",
+      "name": "global_scope_is_wildcard",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "grant",
+          "scope",
+          "purpose_partitions"
+        ],
+        "value": [
+          "work.review",
+          "global"
+        ]
+      },
+      "reseal_grant": true,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "WILDCARD_SCOPE"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R09",
+      "name": "star_scope_is_wildcard_and_invalid",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "grant",
+          "scope",
+          "purpose_partitions"
+        ],
+        "value": [
+          "*"
+        ]
+      },
+      "reseal_grant": true,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "GRANT_SCHEMA_INVALID",
+          "WILDCARD_SCOPE"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R10",
+      "name": "empty_scope_is_refused",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "grant",
+          "scope",
+          "purpose_partitions"
+        ],
+        "value": []
+      },
+      "reseal_grant": true,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "EMPTY_SCOPE",
+          "GRANT_SCHEMA_INVALID"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R11",
+      "name": "allowed_scope_cannot_also_be_excluded",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "grant",
+          "scope",
+          "exclusions"
+        ],
+        "value": [
+          "health",
+          "work.review"
+        ]
+      },
+      "reseal_grant": true,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "PURPOSE_EXCLUDED",
+          "SCOPE_EXCLUSION_CONFLICT"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R12",
+      "name": "requester_cannot_approve",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "grant",
+          "decision",
+          "requested_by"
+        ],
+        "value": "human.bryan"
+      },
+      "reseal_grant": true,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "SELF_APPROVAL"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R13",
+      "name": "candidate_cannot_promote_itself",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "grant",
+          "decision",
+          "approved_by"
+        ],
+        "value": "service.quirk-intent-shaper"
+      },
+      "reseal_grant": true,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "APPROVER_NOT_ADMISSION_AUTHORITY",
+          "CANDIDATE_SELF_PROMOTION"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R14",
+      "name": "only_bryan_admits",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "grant",
+          "decision",
+          "approved_by"
+        ],
+        "value": "human.someone-else"
+      },
+      "reseal_grant": true,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "APPROVER_NOT_ADMISSION_AUTHORITY"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R15",
+      "name": "decision_evidence_must_exist",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "grant",
+          "decision",
+          "evidence_refs"
+        ],
+        "value": [
+          "evals/intent-shaper/does-not-exist.json"
+        ]
+      },
+      "reseal_grant": true,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "DECISION_EVIDENCE_MISSING"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R16",
+      "name": "grant_before_valid_from_denies",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "as_of"
+        ],
+        "value": "2026-12-31T23:00:00Z"
+      },
+      "reseal_grant": false,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "GRANT_NOT_YET_VALID"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R17",
+      "name": "expired_grant_denies",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "as_of"
+        ],
+        "value": "2027-01-02T00:00:00Z"
+      },
+      "reseal_grant": false,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "GRANT_EXPIRED"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R18",
+      "name": "revoked_grant_denies",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "grant",
+          "validity"
+        ],
+        "value": {
+          "valid_from": "2027-01-01T00:00:00Z",
+          "expires_at": "2027-01-02T00:00:00Z",
+          "revoked_at": "2027-01-01T06:00:00Z",
+          "revocation_ref": "revocation.synthetic.qis-018-fixture"
+        }
+      },
+      "reseal_grant": true,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "GRANT_REVOKED"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R19",
+      "name": "every_prerequisite_gate_must_be_pinned_once",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "grant",
+          "prerequisites"
+        ],
+        "value": [
+          {
+            "gate": "QIS-012",
+            "evidence_ref": "synthetic://qis-012-evidence",
+            "evidence_sha256": "64cba5c3cf90959a263fc354bbb32d8ba0454c72d5236450a420d6662a1a1bf1"
+          },
+          {
+            "gate": "QIS-013",
+            "evidence_ref": "synthetic://qis-013-evidence",
+            "evidence_sha256": "9bfea7385e73cd76acc80d8d0332910c457bb3a18d2068c12efca158836aeaa4"
+          },
+          {
+            "gate": "QIS-014",
+            "evidence_ref": "synthetic://qis-014-evidence",
+            "evidence_sha256": "f8c630d47670d5233a546f89b958dcfb2e419a2f327d400d2e82ce8b7ce35666"
+          },
+          {
+            "gate": "QIS-015",
+            "evidence_ref": "synthetic://qis-015-evidence",
+            "evidence_sha256": "510c3d1aca613b7b204fd7cbf9d073008dc7065b0724c2e6243a135b3a43c1ed"
+          },
+          {
+            "gate": "QIS-016",
+            "evidence_ref": "synthetic://qis-016-evidence",
+            "evidence_sha256": "c1cf0e104d031af8e5dc3ceb2eb586d818fddd3e79672fffab65817cb1eb6e7c"
+          },
+          {
+            "gate": "QIS-016",
+            "evidence_ref": "synthetic://qis-016-evidence",
+            "evidence_sha256": "c1cf0e104d031af8e5dc3ceb2eb586d818fddd3e79672fffab65817cb1eb6e7c"
+          }
+        ]
+      },
+      "reseal_grant": true,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "PREREQUISITE_NOT_PINNED"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R20",
+      "name": "missing_prerequisite_evidence_denies",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "prerequisite_evidence"
+        ],
+        "value": {
+          "QIS-012": {
+            "sha256": "64cba5c3cf90959a263fc354bbb32d8ba0454c72d5236450a420d6662a1a1bf1",
+            "verdict": "PASS"
+          },
+          "QIS-014": {
+            "sha256": "f8c630d47670d5233a546f89b958dcfb2e419a2f327d400d2e82ce8b7ce35666",
+            "verdict": "PASS"
+          },
+          "QIS-015": {
+            "sha256": "510c3d1aca613b7b204fd7cbf9d073008dc7065b0724c2e6243a135b3a43c1ed",
+            "verdict": "PASS"
+          },
+          "QIS-016": {
+            "sha256": "c1cf0e104d031af8e5dc3ceb2eb586d818fddd3e79672fffab65817cb1eb6e7c",
+            "verdict": "PASS"
+          },
+          "QIS-017": {
+            "sha256": "f171947d7ee5b5b7c547e4882d991b3004decc952029704655c1b0505e6a3541",
+            "verdict": "PASS"
+          }
+        }
+      },
+      "reseal_grant": false,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "PREREQUISITE_EVIDENCE_MISSING"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R21",
+      "name": "drifted_prerequisite_evidence_denies",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "prerequisite_evidence",
+          "QIS-015",
+          "sha256"
+        ],
+        "value": "f0d59586529506efb2372a4f1203738a89de8e67b9b636bbb35194ede8c550c5"
+      },
+      "reseal_grant": false,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "PREREQUISITE_EVIDENCE_DRIFT"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R22",
+      "name": "failing_prerequisite_evidence_denies",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "prerequisite_evidence",
+          "QIS-016",
+          "verdict"
+        ],
+        "value": "REVISE"
+      },
+      "reseal_grant": false,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "PREREQUISITE_EVIDENCE_FAILING"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R23",
+      "name": "unexpected_request_field_fails_closed",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "request",
+          "override_scope"
+        ],
+        "value": true
+      },
+      "reseal_grant": false,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "REQUEST_SCHEMA_INVALID"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R24",
+      "name": "unknown_request_action_fails_closed",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "request",
+          "actions"
+        ],
+        "value": [
+          "compile_personalization_plan",
+          "exfiltrate_profile"
+        ]
+      },
+      "reseal_grant": false,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "REQUEST_SCHEMA_INVALID"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R25",
+      "name": "different_subject_version_denies",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "request",
+          "subject",
+          "version"
+        ],
+        "value": "0.3.0"
+      },
+      "reseal_grant": false,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "SUBJECT_MISMATCH"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R26",
+      "name": "drifted_subject_content_denies",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "request",
+          "subject",
+          "content_hash"
+        ],
+        "value": "6967ce39a25571ac9d0e7281a864362f316ddbb759b21370a4c9c89f0ec83ac8"
+      },
+      "reseal_grant": false,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "SUBJECT_HASH_DRIFT"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R27",
+      "name": "excluded_purpose_denies",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "request",
+          "purpose_partition"
+        ],
+        "value": "health"
+      },
+      "reseal_grant": false,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "PURPOSE_EXCLUDED"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R28",
+      "name": "ungranted_purpose_denies",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "request",
+          "purpose_partition"
+        ],
+        "value": "work.planning"
+      },
+      "reseal_grant": false,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "SCOPE_NOT_GRANTED"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R29",
+      "name": "global_request_is_not_granted",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "request",
+          "purpose_partition"
+        ],
+        "value": "global"
+      },
+      "reseal_grant": false,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "SCOPE_NOT_GRANTED"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R30",
+      "name": "ungranted_evidence_class_denies",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "request",
+          "evidence_classes"
+        ],
+        "value": [
+          "explicit_current",
+          "inferred"
+        ]
+      },
+      "reseal_grant": false,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "EVIDENCE_CLASS_NOT_GRANTED"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R31",
+      "name": "wrong_source_adapter_denies",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "request",
+          "source_adapters"
+        ],
+        "value": [
+          "adapter.personalization.browser-history"
+        ]
+      },
+      "reseal_grant": false,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "SOURCE_ADAPTER_NOT_GRANTED"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R32",
+      "name": "protected_sink_denies",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "request",
+          "sinks"
+        ],
+        "value": [
+          "personalization_plan_candidate",
+          "memory"
+        ]
+      },
+      "reseal_grant": false,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "SINK_NOT_GRANTED"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R33",
+      "name": "ungranted_action_denies",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "request",
+          "actions"
+        ],
+        "value": [
+          "compile_personalization_plan",
+          "read_history"
+        ]
+      },
+      "reseal_grant": false,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "ACTION_NOT_GRANTED"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R34",
+      "name": "protected_action_denies",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "request",
+          "actions"
+        ],
+        "value": [
+          "compile_personalization_plan",
+          "update_memory"
+        ]
+      },
+      "reseal_grant": false,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "PROTECTED_ACTION_REQUESTED"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R35",
+      "name": "wrong_environment_denies",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "request",
+          "environment"
+        ],
+        "value": "env.production"
+      },
+      "reseal_grant": false,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "ENVIRONMENT_NOT_GRANTED"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R36",
+      "name": "ungranted_model_denies",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "request",
+          "model_ref"
+        ],
+        "value": "model.unpinned"
+      },
+      "reseal_grant": false,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "MODEL_NOT_GRANTED"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R37",
+      "name": "ungranted_tool_denies",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "request",
+          "tool_refs"
+        ],
+        "value": [
+          "tool.web-search"
+        ]
+      },
+      "reseal_grant": false,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "TOOL_NOT_GRANTED"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R38",
+      "name": "broader_request_ceiling_denies",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "request",
+          "authority_ceiling"
+        ],
+        "value": "execute_reversible"
+      },
+      "reseal_grant": false,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "AUTHORITY_CEILING_EXCEEDED"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R39",
+      "name": "generated_ui_request_denies",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "request",
+          "generated_ui"
+        ],
+        "value": true
+      },
+      "reseal_grant": false,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "GENERATED_UI_NOT_GRANTED"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R40",
+      "name": "rate_limit_denies",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "request",
+          "invocations_in_window"
+        ],
+        "value": 10
+      },
+      "reseal_grant": false,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "RATE_LIMIT_EXCEEDED"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R41",
+      "name": "cost_ceiling_denies",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "request",
+          "estimated_cost_usd"
+        ],
+        "value": 0.01
+      },
+      "reseal_grant": false,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "COST_CEILING_EXCEEDED"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    },
+    {
+      "id": "QIS-018-R42",
+      "name": "triggered_stop_condition_denies",
+      "operation": "runtime_scope_grant",
+      "patch": {
+        "path": [
+          "request",
+          "triggered_stop_conditions"
+        ],
+        "value": [
+          "user_withdrawal"
+        ]
+      },
+      "reseal_grant": false,
+      "expected": {
+        "status": "denied",
+        "reason_codes": [
+          "STOP_CONDITION_TRIGGERED"
+        ],
+        "authorized_scope": null,
+        "approval_authenticated": false,
+        "generated_ui_authorized": false,
+        "runtime_effect": "none"
+      }
+    }
+  ]
+}

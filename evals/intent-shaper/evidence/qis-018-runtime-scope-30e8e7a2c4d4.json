@@ -1,0 +1,137 @@
+{
+  "schema_version": "qis-evidence-envelope.v1",
+  "receipt_id": "receipt.qis-agent-harness.qis-018-runtime-scope-30e8e7a2c4d4",
+  "issue_ref": "Quirk-Systems/quirk-os#31",
+  "admission_scope": "candidate_evidence_only",
+  "authority": {
+    "admission_authority": "human.bryan",
+    "candidate_runtime_authority": "none",
+    "candidate_can_self_promote": false,
+    "gate_satisfaction_allowed": false
+  },
+  "repository": {
+    "owner": "Quirk-Systems",
+    "repo": "quirk-os",
+    "candidate_branch": "agent/quirk-intent-shaper",
+    "candidate_sha": "f5effa3d6da3e5879e10007492aeff39a1c643be",
+    "base_sha": "dec8d4db59d3ce4a0b5a2992c90b3eb232b407d6",
+    "head_sha": "30e8e7a2c4d427e0b3ebd83b959188818a6e5753",
+    "merge_base_sha": "f5effa3d6da3e5879e10007492aeff39a1c643be",
+    "is_traceable_descendant": true
+  },
+  "materials": [
+    {
+      "role": "instruction",
+      "path": ".github/copilot-instructions.md",
+      "sha256": "d2ee9e70d00c3010ec85a9573e1834e81cdd4f5f8aff5accf247366a873c2d77"
+    },
+    {
+      "role": "instruction",
+      "path": ".github/instructions/intent-shaper.instructions.md",
+      "sha256": "34b3a0dbc6de40ae260be6f9fcf41b308aef95de56c5812850b3a101270b1bde"
+    },
+    {
+      "role": "skill",
+      "path": ".github/skills/intent-shaper-admission/SKILL.md",
+      "sha256": "ee7d285cc440d3e02927d668a454f338447bd4e5928e585b745ec153b8adf37b"
+    },
+    {
+      "role": "workflow",
+      "path": ".github/workflows/intent-shaper-conformance.yml",
+      "sha256": "4722aa46223466c93f7f6cb3fd126d7ab954061a93f1a3d7cd2015e68310a949"
+    },
+    {
+      "role": "workflow",
+      "path": ".github/workflows/qis-agent-harness.yml",
+      "sha256": "eead314491bf31ed2287a6b71cc7375e6fe1e4d04e6581300b759fb360e6028b"
+    },
+    {
+      "role": "schema",
+      "path": "schemas/runtime-scope-grant.schema.json",
+      "sha256": "a75fd8476a474664d64fc13a3474225824439fa306bae8769c068e565d041db4"
+    },
+    {
+      "role": "schema",
+      "path": "schemas/runtime-manifest.schema.json",
+      "sha256": "d73b78c628f3bee37a36c9ddd3061872b1e353fae8ce0f5acb7d14ea29a149ea"
+    },
+    {
+      "role": "schema",
+      "path": "schemas/agent-manifest.schema.json",
+      "sha256": "302b1692c70d6e2cab9d243026bcd9aed22986223075d5e2f67c99a687f93a5f"
+    },
+    {
+      "role": "fixture",
+      "path": "evals/intent-shaper/runtime-scope-cases.json",
+      "sha256": "44207a8be1d25d9b441ce5e6315d7d2164641d64154655b95bd5d8b1e880d73f"
+    },
+    {
+      "role": "evaluator",
+      "path": "scripts/intent_shaper/runtime_scope.py",
+      "sha256": "a33e700bd9a51ece9cc0d1cb7575a227b26b778576be57f67612f17e265dcfd4"
+    },
+    {
+      "role": "evaluator",
+      "path": "scripts/intent_shaper/policy.py",
+      "sha256": "a55b24b145699af892ecf95fa4fa96a80955d0a699325528434b9d510c3baa6e"
+    },
+    {
+      "role": "evaluator",
+      "path": "scripts/validate_intent_shaper.py",
+      "sha256": "f0ea14d0bbb3b01140176a3dc2d9bf33791f60a91fbf957eb49cb6e65c33bb61"
+    },
+    {
+      "role": "test",
+      "path": "tests/test_intent_shaper.py",
+      "sha256": "2e4d0f07221f61e367e7f951452f4838bcf86692ac8dd646745ff2b7ed923fc9"
+    }
+  ],
+  "commands": [
+    {
+      "name": "focused_tests",
+      "kind": "unit_tests",
+      "command": "python -m unittest tests.test_intent_shaper tests.test_qis_harness -v",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 70,
+        "failed": 0,
+        "total": 70
+      }
+    },
+    {
+      "name": "intent_shaper_conformance",
+      "kind": "conformance",
+      "command": "python scripts/validate_intent_shaper.py --repo . --output evals/intent-shaper/conformance-results.json",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 87,
+        "failed": 0,
+        "total": 87
+      }
+    }
+  ],
+  "evidence_refs": [
+    "evals/intent-shaper/runtime-scope-cases.json",
+    "docs/personalization/RUNTIME-SCOPE-GRANT.md",
+    "tests/test_intent_shaper.py"
+  ],
+  "critical_failures": [],
+  "limitations": [
+    "QIS-018 runtime scope verdict is BLOCKED_PENDING_HUMAN_DECISION: no grant exists, no Intent Shaper runtime manifest exists, and no QIS-012 to QIS-017 evidence can satisfy a gate. qis-018.runtime-scope.json content_hash 4ea3edf94365851d2503d039287370936b03ebbb1168feaaa31dfc54c7f7ae4b; conformance content_hash 9186ede1784177d9534161aece30420e3f8a21f1305daadf61ee29292fdd5016.",
+    "Local run on Python 3.12 in a venv with requirements-evals.txt; CI uses 3.13. Affected regressions also ran: full unittest discovery 532 tests OK (1 skipped); validate_agents.py, validate_skills.py, validate_sync_control_plane.py --require-admit, validate_deck_grammar.py --require-pass all exit 0 with tracked artifacts unchanged.",
+    "The PostgreSQL surface was not driven: no migration or SQL test changed, and the SQL activation guard does not mirror the personalization grant-reference rule (documented gap).",
+    "Fixture approvals, subject hashes, and prerequisite evidence are synthetic. Candidate-only evidence; no admission, merge, deployment, schedule, persistence, or generated-UI authority.",
+    "Issue #31 targets agent/quirk-intent-shaper, which was merged into main via PR #15 (merge commit c4bc0f0); this branch starts from origin/main, a traceable descendant of f5effa3."
+  ],
+  "environment": {
+    "runner_os": "Linux",
+    "python": "3.12.3",
+    "pip": "24.0",
+    "jsonschema": "4.26.0"
+  },
+  "verdict": "PASS",
+  "generated_at": "2027-01-01T18:32:05Z",
+  "receipt_hash": "9d94be8e3c4c76a39224808a4c7431594146558d8b25510dbd946ccff155dc63"
+}

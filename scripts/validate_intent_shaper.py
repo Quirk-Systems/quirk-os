@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
 import hashlib
 import json
 from importlib.metadata import version as package_version
@@ -16,9 +17,23 @@ from jsonschema import Draft202012Validator, FormatChecker
 import yaml
 
 from intent_shaper.policy import SOURCE_RANK, evaluate_cases, validate_plan_policy
+from intent_shaper.runtime_scope import (
+    GRANT_PATH,
+    ISSUE_REF,
+    REASON_CODES,
+    build_decision_request,
+    decision_request_schema_errors,
+    evaluate_grant,
+    grant_schema_errors,
+    materialize_cases,
+    observe_repository_prerequisites,
+    runtime_manifest_present,
+)
+from sync_control_plane.content import strict_json_loads
 
 
 EVALUATED_CANDIDATE_SHA = "f5effa3d6da3e5879e10007492aeff39a1c643be"
+RUNTIME_SCOPE_OUTPUT = "evals/intent-shaper/conformance-results/qis-018.runtime-scope.json"
 
 
 def git_output(repo: Path, *args: str) -> str:
@@ -118,11 +133,56 @@ def validate_policy(policy: object) -> list[str]:
     return errors
 
 
+def evaluate_runtime_scope_suite(suite: dict, schema: dict) -> tuple[list[dict], list[str]]:
+    """Run QIS-018 fixtures and require every reason code to be exercised."""
+
+    Draft202012Validator.check_schema(schema)
+    results = evaluate_cases(materialize_cases(suite))
+    errors = [f"fixture:{result['id']}" for result in results if not result["passed"]]
+    expected_codes = {code for case in suite["cases"] for code in case["expected"].get("reason_codes", [])}
+    errors.extend(f"runtime_scope:uncovered_reason_code:{code}" for code in REASON_CODES if code not in expected_codes)
+    errors.extend(f"runtime_scope:unknown_reason_code:{code}" for code in sorted(expected_codes - set(REASON_CODES)))
+    if not any(result["actual"].get("status") == "authorized" for result in results):
+        errors.append("runtime_scope:positive_fixture_missing")
+    return results, errors
+
+
+def evaluate_repository_grant(repo: Path, schema: dict, as_of: datetime) -> tuple[dict, dict | None, list[str]]:
+    """Evaluate the repository's actual grant, or emit Bryan's typed decision request."""
+
+    grant_file = repo / GRANT_PATH
+    grant = strict_json_loads(grant_file.read_bytes()) if grant_file.is_file() else None
+    observed = (
+        observe_repository_prerequisites(grant, repo)
+        if isinstance(grant, dict) and not grant_schema_errors(grant, schema)
+        else {}
+    )
+    result = evaluate_grant(grant, as_of=as_of, observed_prerequisites=observed, schema=schema, repo_root=repo)
+    repository_grant = {
+        "path": GRANT_PATH,
+        "present": grant is not None,
+        "reason_codes": sorted(result["codes"]),
+        "grant_hash": result["grant_hash"],
+        "prerequisites": result["prerequisites"],
+        "schema_errors": result["schema_errors"],
+    }
+    if not result["codes"]:
+        return repository_grant, None, []
+    request = build_decision_request(
+        repository_grant["reason_codes"],
+        result["prerequisites"],
+        manifest_present=runtime_manifest_present(repo),
+    )
+    errors = [f"decision_request:{error}" for error in decision_request_schema_errors(request, schema)]
+    return repository_grant, request, errors
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--repo", type=Path, default=Path.cwd())
     parser.add_argument("--output", type=Path)
     parser.add_argument("--candidate-sha", default=EVALUATED_CANDIDATE_SHA)
+    parser.add_argument("--runtime-scope-output", type=Path)
     args = parser.parse_args()
 
     repo = args.repo.resolve()
@@ -131,12 +191,16 @@ def main() -> int:
     sample_path = repo / "examples/personalization-plan.valid.json"
     cases_path = repo / "evals/intent-shaper/cases.json"
     policy_path = repo / "policies/personalization-adaptation-policy.yaml"
+    runtime_scope_schema_path = repo / "schemas/runtime-scope-grant.schema.json"
+    runtime_scope_cases_path = repo / "evals/intent-shaper/runtime-scope-cases.json"
 
     schema = json.loads(schema_path.read_text())
     receipt_schema = json.loads(receipt_schema_path.read_text())
     sample = json.loads(sample_path.read_text())
     suite = json.loads(cases_path.read_text())
     policy = yaml.safe_load(policy_path.read_text())
+    runtime_scope_schema = json.loads(runtime_scope_schema_path.read_text())
+    runtime_scope_suite = json.loads(runtime_scope_cases_path.read_text())
 
     Draft202012Validator.check_schema(schema)
     Draft202012Validator.check_schema(receipt_schema)
@@ -151,13 +215,20 @@ def main() -> int:
                 f"receipt:{result['id']}:{'/'.join(map(str, error.path))}:{error.message}"
                 for error in receipt_validator.iter_errors(result["actual"])
             )
+    runtime_scope_results, runtime_scope_errors = evaluate_runtime_scope_suite(runtime_scope_suite, runtime_scope_schema)
+    repository_grant, decision_request, decision_request_errors = evaluate_repository_grant(
+        repo, runtime_scope_schema, datetime.now(timezone.utc)
+    )
+    runtime_scope_errors.extend(decision_request_errors)
 
     errors: list[str] = []
     errors.extend(f"sample:{error}" for error in sample_errors)
     errors.extend(policy_errors)
     errors.extend(receipt_errors)
     errors.extend(f"fixture:{result['id']}" for result in results if not result["passed"])
+    errors.extend(runtime_scope_errors)
 
+    all_results = results + runtime_scope_results
     report = {
         "suite_id": suite["suite_id"],
         "status": "passed" if not errors else "failed",
@@ -165,9 +236,10 @@ def main() -> int:
         "sample_valid": not sample_errors,
         "policy_valid": not policy_errors,
         "generated_ui_receipt_schema_valid": not receipt_errors,
-        "fixtures_passed": sum(1 for result in results if result["passed"]),
-        "fixtures_total": len(results),
-        "results": results,
+        "runtime_scope_valid": not runtime_scope_errors,
+        "fixtures_passed": sum(1 for result in all_results if result["passed"]),
+        "fixtures_total": len(all_results),
+        "results": all_results,
         "errors": errors,
     }
     head_sha = git_output(repo, "rev-parse", "HEAD")
@@ -195,19 +267,50 @@ def main() -> int:
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(report, indent=2) + "\n")
 
+    runtime_scope_report = {
+        "schema_version": "qis-018.runtime-scope.v1",
+        "issue_ref": ISSUE_REF,
+        "suite_id": runtime_scope_suite["suite_id"],
+        "status": "passed" if not runtime_scope_errors else "failed",
+        "fixtures_passed": sum(1 for result in runtime_scope_results if result["passed"]),
+        "fixtures_total": len(runtime_scope_results),
+        "reason_codes_total": len(REASON_CODES),
+        "repository_grant": repository_grant,
+        "decision_request": decision_request,
+        "verdict": "BLOCKED_PENDING_HUMAN_DECISION" if decision_request else "GRANT_VERIFIED_NO_RUNTIME_INSTALLED",
+        "runtime_authorized": False,
+        "generated_ui_authorized": False,
+        "deployment_authorized": False,
+        "limitations": [
+            "Fixture grants, approvals, and prerequisite evidence are synthetic; the evaluator never authenticates approved_by.",
+            "No runtime, database, feature flag, credential, deployment, or schedule is created or enabled.",
+        ],
+        "git": report["git"],
+        "results": runtime_scope_results,
+        "errors": runtime_scope_errors,
+    }
+    runtime_scope_report["content_hash"] = canonical_hash(runtime_scope_report)
+    runtime_scope_path = args.runtime_scope_output or (repo / RUNTIME_SCOPE_OUTPUT)
+    runtime_scope_path.parent.mkdir(parents=True, exist_ok=True)
+    runtime_scope_path.write_text(json.dumps(runtime_scope_report, indent=2) + "\n")
+
     print(
         json.dumps(
             {
-                key: report[key]
-                for key in (
-                    "status",
-                    "sample_valid",
-                    "policy_valid",
-                    "generated_ui_receipt_schema_valid",
-                    "fixtures_passed",
-                    "fixtures_total",
-                    "content_hash",
-                )
+                **{
+                    key: report[key]
+                    for key in (
+                        "status",
+                        "sample_valid",
+                        "policy_valid",
+                        "generated_ui_receipt_schema_valid",
+                        "runtime_scope_valid",
+                        "fixtures_passed",
+                        "fixtures_total",
+                        "content_hash",
+                    )
+                },
+                "runtime_scope_verdict": runtime_scope_report["verdict"],
             },
             indent=2,
         )

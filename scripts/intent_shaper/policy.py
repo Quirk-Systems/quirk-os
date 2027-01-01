@@ -18,6 +18,8 @@ from typing import Any, Iterable, Mapping, Protocol
 
 from jsonschema import FormatChecker
 
+from .runtime_scope import evaluate_runtime_scope
+
 SOURCE_RANK: dict[str, int] = {
     "explicit_current": 50,
     "purpose_scoped_setting": 45,
@@ -707,6 +709,14 @@ def evaluate_case(case: Mapping[str, Any]) -> dict[str, Any]:
     if operation == "generated_ui_gate":
         plan = payload.get("generated_ui_plan")
         result = _evaluate_generated_ui_gate(plan if isinstance(plan, Mapping) else None, as_of=as_of)
+    elif operation == "runtime_scope_grant":
+        observed = payload.get("prerequisite_evidence")
+        result = evaluate_runtime_scope(
+            payload.get("grant"),
+            payload.get("request"),
+            as_of=as_of,
+            observed_prerequisites=observed if isinstance(observed, Mapping) else {},
+        )
     elif operation == "resolve_preference":
         enabled = payload.get("personalization_enabled", True)
         if not isinstance(enabled, bool):

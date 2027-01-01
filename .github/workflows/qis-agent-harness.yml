@@ -9,9 +9,11 @@ on:
       - '.github/workflows/qis-agent-harness.yml'
       - 'evals/intent-shaper/**'
       - 'evals/qis-agent-harness/**'
+      - 'policies/personalization-runtime-scope-grant.json'
       - 'requirements-evals.txt'
       - 'schemas/personalization-plan.schema.json'
       - 'schemas/qis-evidence-envelope.schema.json'
+      - 'schemas/runtime-scope-grant.schema.json'
       - 'scripts/intent_shaper/**'
       - 'scripts/sync_control_plane/**'
       - 'tests/test_github_approval.py'
@@ -152,6 +154,7 @@ jobs:
               for path in (
                   "evals/intent-shaper/cases.json",
                   "evals/intent-shaper/conformance-results.json",
+                  "evals/intent-shaper/runtime-scope-cases.json",
                   "tests/test_intent_shaper.py",
                   "tests/test_qis_harness.py",
               )
@@ -186,7 +189,10 @@ jobs:
                   {"role": "workflow", "path": ".github/workflows/qis-agent-harness.yml", "sha256": sha256(".github/workflows/qis-agent-harness.yml")},
                   {"role": "schema", "path": "schemas/personalization-plan.schema.json", "sha256": sha256("schemas/personalization-plan.schema.json")},
                   {"role": "schema", "path": "schemas/qis-evidence-envelope.schema.json", "sha256": sha256("schemas/qis-evidence-envelope.schema.json")},
+                  {"role": "schema", "path": "schemas/runtime-scope-grant.schema.json", "sha256": sha256("schemas/runtime-scope-grant.schema.json")},
                   {"role": "fixture", "path": "evals/intent-shaper/cases.json", "sha256": sha256("evals/intent-shaper/cases.json")},
+                  {"role": "fixture", "path": "evals/intent-shaper/runtime-scope-cases.json", "sha256": sha256("evals/intent-shaper/runtime-scope-cases.json")},
+                  {"role": "evaluator", "path": "scripts/intent_shaper/runtime_scope.py", "sha256": sha256("scripts/intent_shaper/runtime_scope.py")},
                   {"role": "evaluator", "path": "scripts/validate_intent_shaper.py", "sha256": sha256("scripts/validate_intent_shaper.py")},
                   {"role": "evaluator", "path": "scripts/validate_qis_harness.py", "sha256": sha256("scripts/validate_qis_harness.py")},
                   {"role": "test", "path": "tests/test_intent_shaper.py", "sha256": sha256("tests/test_intent_shaper.py")},

@@ -58,7 +58,9 @@
       "minLength": 40
     },
     "domains": {
-      "$ref": "runtime-manifest.schema.json#/properties/domains"
+      "$ref": "runtime-manifest.schema.json#/properties/domains",
+      "$comment": "personalization is excluded until the grant.personalization.* admission rule is mirrored here and in validate_agents.py.",
+      "not": {"contains": {"const": "personalization"}}
     },
     "authority": {
       "type": "object",

@@ -212,6 +212,10 @@ Generated UI is not an admitted affordance in Intent Shaper v0.2. The candidate 
 7. the interface can be reconstructed from its plan;
 8. the user can inspect why it was selected.
 
+## Runtime scope admission
+
+Personalization runs only inside a content-addressed `RuntimeScopeGrant` that Bryan approves. The evaluator denies every request outside the exact purpose, evidence, sink, action, environment, model, tool, ceiling, time window, and control budget it names. See [RUNTIME-SCOPE-GRANT.md](RUNTIME-SCOPE-GRANT.md) for the contract, reason codes, and the decisions that remain open.
+
 ## Why this fights generic enterprise AI
 
 A conventional integration firm can connect ERP, CRM, WMS, cloud, and data.
