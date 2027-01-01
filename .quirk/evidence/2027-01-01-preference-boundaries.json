@@ -1,0 +1,56 @@
+{
+  "schema_version": "evidence-receipt.v1",
+  "receipt_id": "qreceipt.2027-01-01.preference-boundaries",
+  "repository": "Quirk-Systems/quirk-os",
+  "status": "verified",
+  "subject": {
+    "base_commit": "dec8d4db59d3ce4a0b5a2992c90b3eb232b407d6",
+    "commit": "613e322481c8cc1bbb00e106889e33e0503818d4",
+    "changed_paths": [
+      "scripts/intent_shaper/policy.py",
+      "tests/test_intent_shaper.py"
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "qclaim.preference-boundaries",
+      "claim_type": "test",
+      "authority_effect": "none",
+      "statement": "The Intent Shaper boundary validates current and stored inputs, reports scoped conflicts, and skips protected reads for disabled or current-task-only adaptation. This is a local policy check only.",
+      "evidence_paths": [
+        "scripts/intent_shaper/policy.py",
+        "tests/test_intent_shaper.py"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "scripts/intent_shaper/policy.py",
+      "state": "present",
+      "git_blob": "1430075edbfd7e3e7c7975be9ab3ef2efbb9a10e",
+      "sha256": "sha256:261a3daa3769ade42567affe810fdc9e0a5d87811956f78af6b2d505abee351b"
+    },
+    {
+      "path": "tests/test_intent_shaper.py",
+      "state": "present",
+      "git_blob": "fe84eeed6e0966863e9c8cf2b6cf9f9a7cdbb365",
+      "sha256": "sha256:58d687e81cf5d276b9f0fe24995fdb3703667932eaab82752af5c5d736e05e85"
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "python -m unittest tests.test_intent_shaper -v",
+        "result": "pass",
+        "exit_code": 0
+      }
+    ],
+    "verified_at": "2027-01-01T17:00:22Z"
+  },
+  "authority": {
+    "admission_effect": "none",
+    "authority_ref": null
+  },
+  "correction": null,
+  "receipt_sha256": "sha256:8351bc8bf5732c87ea122033bb27478bdfa88015cd2b21f39af33d23d775d3be"
+}
