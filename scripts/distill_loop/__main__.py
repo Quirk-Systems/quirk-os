@@ -4,6 +4,8 @@
     PYTHONPATH=scripts python -m distill_loop promote --receipt P --eval-suite E [--repo .] [--root DIR] [--out DIR] [--write]
     PYTHONPATH=scripts python -m distill_loop attest --receipt P
     PYTHONPATH=scripts python -m distill_loop context [--root DIR]
+    PYTHONPATH=scripts python -m distill_loop transfer-trial --candidate ID --trial T [--after PRIOR_TRIAL] [--root DIR]
+    PYTHONPATH=scripts python -m distill_loop revision-trial --candidate ID --trial P [--root DIR]
 
 `--repo` is where schemas and source skills are read from; `--root` is the tree
 that holds the distill ledger and distilled candidates (defaults to the repo).
@@ -41,6 +43,7 @@ from .common import LEDGER_PATH, load_schemas, sha256_json, write_files
 from .context import next_run_context
 from .ledger import new_ledger
 from .promotion import apply_promotion, attest_promotion
+from .transfer_run import run_revision_trial, run_transfer_trial
 from .trigger import post_run_distill
 from sync_control_plane.skill_runtime import validate_manifest_integrity
 
@@ -340,10 +343,30 @@ def _main(argv: list[str] | None = None) -> int:
     context = sub.add_parser("context", help="print the next-run context")
     _add_roots(context)
 
+    transfer = sub.add_parser("transfer-trial", help="compare two decision-brief procedures on fixed claims")
+    revision = sub.add_parser("revision-trial", help="compare all supplied revisions with the named revision")
+    for command in (transfer, revision):
+        command.add_argument("--root", type=Path, help="tree holding the reviewed ledger and package")
+        command.add_argument("--candidate", required=True, help="reviewed candidate id")
+        command.add_argument("--trial", type=Path, required=True, help="trial inputs and expected results")
+    transfer.add_argument("--after", type=Path, help="replay this first trial before testing a different domain")
+
     args = parser.parse_args(argv)
     repo = getattr(args, "repo", REPO_DEFAULT).absolute()
     root = (getattr(args, "root", None) or repo).absolute()
     out = (getattr(args, "out", None) or root).absolute()
+
+    if args.command in {"transfer-trial", "revision-trial"}:
+        try:
+            if args.command == "revision-trial":
+                receipt = run_revision_trial(root, args.candidate, args.trial)
+            else:
+                receipt = run_transfer_trial(root, args.candidate, args.trial, after=args.after)
+        except (ValueError, OSError) as exc:
+            print(json.dumps({"error": "TRANSFER_TRIAL_REFUSED", "detail": str(exc)}), file=sys.stderr)
+            return 1
+        print(json.dumps(receipt, indent=2, ensure_ascii=False))
+        return 0
 
     if args.command == "attest":
         print(json.dumps(attest_promotion(_load(args.receipt)), indent=2))

@@ -1,0 +1,200 @@
+{
+  "api_version": "quirk.dev/distill-revision-trial/v1alpha1",
+  "kind": "DistillRevisionTrial",
+  "authority_effect": "none",
+  "before": {
+    "api_version": "quirk.dev/distill-transfer-comparison/v1alpha1",
+    "kind": "DistillTransferComparison",
+    "scope": "pinned_repository_decision_brief_fixture",
+    "authority_effect": "none",
+    "runtime_loadable": false,
+    "source": {
+      "candidate_id": "quirk-distilled-decision-brief-2d699dfa",
+      "manifest_sha256": "d5cdc2b0480dc07624b635d7a9c3d904056570912b0f9089b2b51f1f785aa5a1",
+      "source_blob_sha": "4136bfb2806e9a0e75aec3a913f7824f03044a4e",
+      "eval_suite_sha256": "2553c5e29912497bf025fdb005bbe701e180b4412d410fa362c695153b4b772d",
+      "promotion_receipt_ref": "receipt.distill-promotion.quirk-distilled-decision-brief-2d699dfa.0001",
+      "moves_used": [
+        "normalize_claims",
+        "map_contradictions"
+      ]
+    },
+    "revision": "project-scaffold-node-range-v1",
+    "trial_sha256": "ce5c2c6ecab6f489c618dc22ffe53e64e4ca8611b8f60ca9f9da46d7dbcc5f9a",
+    "cases": [
+      {
+        "id": "declared-node-range",
+        "domain": "package-metadata",
+        "sample_id": "77008425d8fa9ca87fd0852ed2a3e6f80f9503f7a6956b05b8be82d4dc6eed7b",
+        "input_sha256": "8dab06046aeda6bcc1939a46155d037ea32ee1d22ac8e7b5611f5e69fcd51ca6",
+        "oracle_sha256": "8bbbe05f3bf76ef707fb92ea4ee542f84dc975cf75599b8ba7dbdddcf69e9787",
+        "baseline": {
+          "engines.node": {
+            "state": "agreed",
+            "values": [
+              "^22.22.2 || ^24.15.0"
+            ],
+            "sources": [
+              "target-package"
+            ]
+          }
+        },
+        "candidate": {
+          "engines.node": {
+            "state": "conflict",
+            "values": [
+              ">=20.0.0",
+              "^22.22.2 || ^24.15.0"
+            ],
+            "sources": [
+              "earlier-package",
+              "target-package"
+            ]
+          }
+        },
+        "correctness": {
+          "engines.node": {
+            "baseline": true,
+            "candidate": false
+          }
+        }
+      }
+    ],
+    "metrics": {
+      "keys": 1,
+      "baseline_passes": 1,
+      "candidate_passes": 0,
+      "gains": 0,
+      "regressions": 1,
+      "baseline_source_refs": 1,
+      "candidate_source_refs": 2,
+      "extra_source_refs": 1,
+      "human_effort_minutes": null
+    },
+    "recommendation": "revise",
+    "receipt_sha256": "101321f55e8379902bd2dabb28f8bbd92d88809d42868adb838cdc7849932bb6",
+    "ledger_sha256": "551cff73feed92e1d02063918d05b2e09cbbd5bed2a37bdf1582ada6e206adb8"
+  },
+  "after": {
+    "api_version": "quirk.dev/distill-transfer-comparison/v1alpha1",
+    "kind": "DistillTransferComparison",
+    "scope": "pinned_repository_decision_brief_fixture",
+    "authority_effect": "none",
+    "runtime_loadable": false,
+    "source": {
+      "candidate_id": "quirk-distilled-decision-brief-2d699dfa",
+      "manifest_sha256": "d5cdc2b0480dc07624b635d7a9c3d904056570912b0f9089b2b51f1f785aa5a1",
+      "source_blob_sha": "4136bfb2806e9a0e75aec3a913f7824f03044a4e",
+      "eval_suite_sha256": "2553c5e29912497bf025fdb005bbe701e180b4412d410fa362c695153b4b772d",
+      "promotion_receipt_ref": "receipt.distill-promotion.quirk-distilled-decision-brief-2d699dfa.0001",
+      "moves_used": [
+        "normalize_claims",
+        "map_contradictions"
+      ]
+    },
+    "revision": "project-scaffold-node-range-v1",
+    "trial_sha256": "6317b90760bcb9043bd766648e09cf2aebf4fb2fa5a97de0120e12e843445dfe",
+    "cases": [
+      {
+        "id": "declared-node-range",
+        "domain": "package-metadata",
+        "sample_id": "eb5d20b9ea05f5bd48432456858f3d0548dbd3da28f457f43bc26f645346a328",
+        "input_sha256": "e965bd77ea2402fcde176e06d18d24dc8d6d07faefc29712110b167d4cf88b54",
+        "oracle_sha256": "8bbbe05f3bf76ef707fb92ea4ee542f84dc975cf75599b8ba7dbdddcf69e9787",
+        "baseline": {
+          "engines.node": {
+            "state": "agreed",
+            "values": [
+              "^22.22.2 || ^24.15.0"
+            ],
+            "sources": [
+              "target-package"
+            ]
+          }
+        },
+        "candidate": {
+          "engines.node": {
+            "state": "agreed",
+            "values": [
+              "^22.22.2 || ^24.15.0"
+            ],
+            "sources": [
+              "target-package"
+            ]
+          }
+        },
+        "correctness": {
+          "engines.node": {
+            "baseline": true,
+            "candidate": true
+          }
+        }
+      }
+    ],
+    "metrics": {
+      "keys": 1,
+      "baseline_passes": 1,
+      "candidate_passes": 1,
+      "gains": 0,
+      "regressions": 0,
+      "baseline_source_refs": 1,
+      "candidate_source_refs": 1,
+      "extra_source_refs": 0,
+      "human_effort_minutes": null
+    },
+    "recommendation": "no_gain",
+    "receipt_sha256": "62d794494a83b3d800b8878730a8fd61ed895c8f38e6cc94dd8ae7a6962ef1f9",
+    "ledger_sha256": "551cff73feed92e1d02063918d05b2e09cbbd5bed2a37bdf1582ada6e206adb8"
+  },
+  "provenance": {
+    "before": {
+      "procedure": "all_revisions",
+      "repository": "Quirk-Systems/project-scaffold",
+      "packet_sha256": "7a7606d84ac410b997d6f2561d0056eafd070e9a3f243941167843b97d6ed4aa",
+      "cases": [
+        {
+          "id": "declared-node-range",
+          "question": "Which Node.js range does package.json declare at commit 22496c81c8b96921b52296ca735da6f0f92d9f12?",
+          "target_revision": "22496c81c8b96921b52296ca735da6f0f92d9f12",
+          "included_sources": [
+            {
+              "id": "target-package",
+              "url": "https://github.com/Quirk-Systems/project-scaffold/blob/22496c81c8b96921b52296ca735da6f0f92d9f12/package.json#L106"
+            },
+            {
+              "id": "earlier-package",
+              "url": "https://github.com/Quirk-Systems/project-scaffold/blob/1e04dfc91941905fff7312403bf0817eb2768c0f/package.json#L106"
+            }
+          ],
+          "excluded_sources": []
+        }
+      ]
+    },
+    "after": {
+      "procedure": "match_target_revision",
+      "repository": "Quirk-Systems/project-scaffold",
+      "packet_sha256": "7a7606d84ac410b997d6f2561d0056eafd070e9a3f243941167843b97d6ed4aa",
+      "cases": [
+        {
+          "id": "declared-node-range",
+          "question": "Which Node.js range does package.json declare at commit 22496c81c8b96921b52296ca735da6f0f92d9f12?",
+          "target_revision": "22496c81c8b96921b52296ca735da6f0f92d9f12",
+          "included_sources": [
+            {
+              "id": "target-package",
+              "url": "https://github.com/Quirk-Systems/project-scaffold/blob/22496c81c8b96921b52296ca735da6f0f92d9f12/package.json#L106"
+            }
+          ],
+          "excluded_sources": [
+            {
+              "id": "earlier-package",
+              "url": "https://github.com/Quirk-Systems/project-scaffold/blob/1e04dfc91941905fff7312403bf0817eb2768c0f/package.json#L106"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "repair_decision": "fixed_on_this_probe",
+  "receipt_sha256": "eafa5ef257231bf98d7acabd77620ac188bab80b422ee83b1340d5393eca299c"
+}

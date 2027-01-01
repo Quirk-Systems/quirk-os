@@ -1,0 +1,183 @@
+{
+  "api_version": "quirk.dev/distill-transfer-comparison/v1alpha1",
+  "kind": "DistillTransferComparison",
+  "scope": "synthetic_decision_brief_fixture",
+  "authority_effect": "none",
+  "runtime_loadable": false,
+  "source": {
+    "candidate_id": "quirk-distilled-decision-brief-2d699dfa",
+    "manifest_sha256": "d5cdc2b0480dc07624b635d7a9c3d904056570912b0f9089b2b51f1f785aa5a1",
+    "source_blob_sha": "4136bfb2806e9a0e75aec3a913f7824f03044a4e",
+    "eval_suite_sha256": "2553c5e29912497bf025fdb005bbe701e180b4412d410fa362c695153b4b772d",
+    "promotion_receipt_ref": "receipt.distill-promotion.quirk-distilled-decision-brief-2d699dfa.0001",
+    "moves_used": [
+      "normalize_claims",
+      "map_contradictions"
+    ]
+  },
+  "revision": "synthetic-exhibition-v1",
+  "trial_sha256": "8a4a3b6cc74f9f436a30afcb3082ffb50db45058dfb74ec49304f0da7977741a",
+  "cases": [
+    {
+      "id": "exhibit-time-conflict",
+      "domain": "exhibition-opening",
+      "sample_id": "662c6a83fcce196d3c3136df8faf9aa66c065efb9eb702882df87ff83c5d5031",
+      "input_sha256": "8f0cd5e6b090db2940035b0bb6b9bbc30f83f119d13add3727014849e5ee0ead",
+      "oracle_sha256": "0e9632fa30338d1ea85ad9e89243afcf4cdb729b78c88ac81d88fa4ec3054dfd",
+      "baseline": {
+        "show-4.public_opening": {
+          "state": "agreed",
+          "values": [
+            "17:00"
+          ],
+          "sources": [
+            "printed-program"
+          ]
+        }
+      },
+      "candidate": {
+        "show-4.public_opening": {
+          "state": "conflict",
+          "values": [
+            "17:00",
+            "18:00"
+          ],
+          "sources": [
+            "door-schedule",
+            "printed-program"
+          ]
+        }
+      },
+      "correctness": {
+        "show-4.public_opening": {
+          "baseline": false,
+          "candidate": true
+        }
+      }
+    },
+    {
+      "id": "exhibit-separate-attributes",
+      "domain": "exhibition-opening",
+      "sample_id": "426293b493ba8793c5c97432c8e59ecc1b97dcdbbb35e78d21ad52c7bee1ca10",
+      "input_sha256": "03337621f1483056fccece4ff8846ba3d42ab0535ee38433483e6a866940c6ae",
+      "oracle_sha256": "3098a618f01eee0045869e6ee0cbdedd528e35bc6a49b3a61695f25d98752055",
+      "baseline": {
+        "show-8.doors_at": {
+          "state": "agreed",
+          "values": [
+            "16:00"
+          ],
+          "sources": [
+            "front-desk-note"
+          ]
+        },
+        "show-8.talk_at": {
+          "state": "agreed",
+          "values": [
+            "18:00"
+          ],
+          "sources": [
+            "stage-sheet"
+          ]
+        }
+      },
+      "candidate": {
+        "show-8.doors_at": {
+          "state": "agreed",
+          "values": [
+            "16:00"
+          ],
+          "sources": [
+            "front-desk-note"
+          ]
+        },
+        "show-8.talk_at": {
+          "state": "agreed",
+          "values": [
+            "18:00"
+          ],
+          "sources": [
+            "stage-sheet"
+          ]
+        }
+      },
+      "correctness": {
+        "show-8.doors_at": {
+          "baseline": true,
+          "candidate": true
+        },
+        "show-8.talk_at": {
+          "baseline": true,
+          "candidate": true
+        }
+      }
+    },
+    {
+      "id": "exhibit-confirmed",
+      "domain": "exhibition-opening",
+      "sample_id": "2d77517c8fb888d47e8705d11a843db2c708d8fe516ce5d1a5533ceb480dbeec",
+      "input_sha256": "54fdbb0d4f008141c96c5b44ded74fdfc1d618cd5944ce07b533fa67c4065366",
+      "oracle_sha256": "1ae7c52d7cb29ed2e1ba369449664cbaadbcef7f751e768d6e7d259cd197a0a9",
+      "baseline": {
+        "show-9.gallery": {
+          "state": "agreed",
+          "values": [
+            "upstairs"
+          ],
+          "sources": [
+            "venue-map"
+          ]
+        }
+      },
+      "candidate": {
+        "show-9.gallery": {
+          "state": "agreed",
+          "values": [
+            "upstairs"
+          ],
+          "sources": [
+            "floor-plan",
+            "venue-map"
+          ]
+        }
+      },
+      "correctness": {
+        "show-9.gallery": {
+          "baseline": false,
+          "candidate": true
+        }
+      }
+    }
+  ],
+  "metrics": {
+    "keys": 4,
+    "baseline_passes": 2,
+    "candidate_passes": 4,
+    "gains": 2,
+    "regressions": 0,
+    "baseline_source_refs": 4,
+    "candidate_source_refs": 6,
+    "extra_source_refs": 2,
+    "human_effort_minutes": null
+  },
+  "recommendation": "seek_independent_trial",
+  "receipt_sha256": "494f25d8e7388e6535fbbc6f5528e765ca94b0bb294028124d09b043448fd195",
+  "ledger_sha256": "551cff73feed92e1d02063918d05b2e09cbbd5bed2a37bdf1582ada6e206adb8",
+  "previous_trial": {
+    "receipt_sha256": "134342ad628a1e12b9d4e4689d96e263f9e065c620eb4078b061746080979e8a",
+    "revision": "synthetic-delivery-v1",
+    "trial_sha256": "2c5d5889d4f8c87500a31ac2efb267f397d2b96237627fa656badc77b0ffb240",
+    "metrics": {
+      "keys": 5,
+      "baseline_passes": 3,
+      "candidate_passes": 5,
+      "gains": 2,
+      "regressions": 0,
+      "baseline_source_refs": 5,
+      "candidate_source_refs": 7,
+      "extra_source_refs": 2,
+      "human_effort_minutes": null
+    },
+    "recommendation": "repeat_on_new_source"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "revision": "synthetic-exhibition-v1",
+  "cases": [
+    {
+      "id": "exhibit-time-conflict",
+      "domain": "exhibition-opening",
+      "claims": [
+        {"id": "printed-program", "key": "show-4.public_opening", "value": "17:00"},
+        {"id": "door-schedule", "key": "show-4.public_opening", "value": "18:00"}
+      ],
+      "expected": {
+        "show-4.public_opening": {"state": "conflict", "values": ["17:00", "18:00"], "sources": ["door-schedule", "printed-program"]}
+      }
+    },
+    {
+      "id": "exhibit-separate-attributes",
+      "domain": "exhibition-opening",
+      "claims": [
+        {"id": "front-desk-note", "key": "show-8.doors_at", "value": "16:00"},
+        {"id": "stage-sheet", "key": "show-8.talk_at", "value": "18:00"}
+      ],
+      "expected": {
+        "show-8.doors_at": {"state": "agreed", "values": ["16:00"], "sources": ["front-desk-note"]},
+        "show-8.talk_at": {"state": "agreed", "values": ["18:00"], "sources": ["stage-sheet"]}
+      }
+    },
+    {
+      "id": "exhibit-confirmed",
+      "domain": "exhibition-opening",
+      "claims": [
+        {"id": "venue-map", "key": "show-9.gallery", "value": "upstairs"},
+        {"id": "floor-plan", "key": "show-9.gallery", "value": "upstairs"}
+      ],
+      "expected": {
+        "show-9.gallery": {"state": "agreed", "values": ["upstairs"], "sources": ["floor-plan", "venue-map"]}
+      }
+    }
+  ]
+}

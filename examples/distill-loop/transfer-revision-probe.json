@@ -1,0 +1,37 @@
+{
+  "revision": "project-scaffold-node-range-v1",
+  "repository": "Quirk-Systems/project-scaffold",
+  "cases": [
+    {
+      "id": "declared-node-range",
+      "domain": "package-metadata",
+      "question": "Which Node.js range does package.json declare at commit 22496c81c8b96921b52296ca735da6f0f92d9f12?",
+      "target_revision": "22496c81c8b96921b52296ca735da6f0f92d9f12",
+      "claims": [
+        {
+          "id": "target-package",
+          "key": "engines.node",
+          "value": "^22.22.2 || ^24.15.0",
+          "revision": "22496c81c8b96921b52296ca735da6f0f92d9f12",
+          "path": "package.json",
+          "line": 106
+        },
+        {
+          "id": "earlier-package",
+          "key": "engines.node",
+          "value": ">=20.0.0",
+          "revision": "1e04dfc91941905fff7312403bf0817eb2768c0f",
+          "path": "package.json",
+          "line": 106
+        }
+      ],
+      "expected": {
+        "engines.node": {
+          "state": "agreed",
+          "values": ["^22.22.2 || ^24.15.0"],
+          "sources": ["target-package"]
+        }
+      }
+    }
+  ]
+}
