@@ -8,19 +8,39 @@ import shutil
 import uuid
 from datetime import datetime, timezone
 
+import compiler
 from compiler import canonical, compile_pack, digest, load, pack_receipt, write_pack
+
+
+def _check_recorded(pack, version):
+    """Check an archive from another producer version without re-rendering it.
+
+    The installed compiler cannot reproduce another version's envelopes. The
+    snapshot name still covers the exact pack, style and producer receipt.
+    """
+    source_hash = digest(pack["source"])
+    if (not isinstance(version, str) or not version or pack["source_sha256"] != source_hash
+            or not pack["projections"]
+            or any(item["generator_ref"] != version or item["content_hash"] != source_hash
+                   for item in pack["projections"])):
+        raise ValueError("snapshot source or projections changed")
 
 
 def _verify(target, *, legacy_allowed):
     pack = load(target / "pack.json")
     style = load(target / "style-lock.json")
     identity = {"pack": pack, "style_version": digest(style)}
-    if digest(compile_pack(pack["source"])) != digest(pack):
-        raise ValueError("snapshot source or projections changed")
     receipt = load(target / "receipt.json")
+    version = receipt["workflow"]
+    if version == compiler.VERSION or not legacy_allowed:
+        if digest(compile_pack(pack["source"])) != digest(pack):
+            raise ValueError("snapshot source or projections changed")
+        version = compiler.VERSION
+    else:
+        _check_recorded(pack, version)
     hashes = receipt["output_sha256"]
     allowed = {"pack.json", "music.json", "arcade.json", "town.json", "index.html", "quirk.css", "style-lock.json"}
-    expected = pack_receipt(pack, hashes)
+    expected = pack_receipt(pack, hashes, version)
     # Existing v1 snapshots had no receipt_hash. Never rewrite them in place.
     if "receipt_hash" in receipt or not legacy_allowed:
         identity["receipt_hash"] = expected["receipt_hash"] = digest(expected)
@@ -43,6 +63,7 @@ def _stage(path, value):
 def _history(destination):
     # The bounded stream itself is the index. Never rebuild missing history.
     saved = {}
+    successes = {}
     snapshots = destination / "snapshots"
     receipts = destination / "receipts"
     for target in (snapshots.iterdir() if snapshots.exists() else ()):
@@ -62,7 +83,25 @@ def _history(destination):
             snapshot, = record["outputs"]
             if snapshot not in saved or record["inputs"] != [saved[snapshot]["source_sha256"]]:
                 raise ValueError("missing or inconsistent snapshot history")
-    return saved
+            successes[path.stem] = record
+    return saved, successes
+
+
+def _check_pointer(pointer, successes):
+    """Bind the current pointer to the receipt of the transaction that wrote it."""
+    if pointer is None:
+        if successes:
+            raise ValueError("current pointer missing after a recorded success")
+        return
+    if "transaction" in pointer:
+        record = successes.get(pointer["transaction"])
+        records = [] if record is None else [record]
+    else:
+        # Pointers written before transaction IDs: require a receipt for this exact value.
+        records = successes.values()
+    if not any(canonical(change["after"]) == canonical(pointer)
+               for record in records for change in record["changes"]):
+        raise ValueError("current pointer has no matching success receipt")
 
 
 def sync(source, destination, expected_current=None):
@@ -92,7 +131,8 @@ def _publish(destination, expected_current, *, pack=None, snapshot=None):
                 raise ValueError("invalid current snapshot")
         if actual != expected_current:
             raise ValueError("current snapshot changed; reread before retry")
-        saved = _history(destination)
+        saved, successes = _history(destination)
+        _check_pointer(previous, successes)
         if actual is not None and (actual not in saved or
                                    previous["source_revision"] != saved[actual]["source"]["revision"]):
             raise ValueError("current snapshot does not match history")
@@ -123,8 +163,9 @@ def _publish(destination, expected_current, *, pack=None, snapshot=None):
         if actual == snapshot:
             return {"status": "unchanged", "snapshot": snapshot}
         started = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
-        next_pointer = {"snapshot": snapshot, "source_revision": source["revision"], "previous": actual}
         transaction = uuid.uuid4().hex
+        next_pointer = {"snapshot": snapshot, "source_revision": source["revision"], "previous": actual,
+                        "transaction": transaction}
         receipt_path = destination / "receipts" / (transaction + ".json")
         receipt_path.parent.mkdir(exist_ok=True)
         receipt = {
@@ -134,7 +175,9 @@ def _publish(destination, expected_current, *, pack=None, snapshot=None):
             "inputs": [pack["source_sha256"]], "outputs": [snapshot],
             "startedAt": started, "completedAt": started, "result": "success",
             "changes": [{"path": "current.json", "before": previous, "after": next_pointer}],
-            "rollback": {"supported": True, "reference": "Select prior verified snapshot under the same local lock; retain receipts and snapshots"},
+            "rollback": {"supported": True, "reference": "Select prior verified snapshot under the same local lock; retain receipts and snapshots"}
+            if actual is not None else
+            {"supported": False, "reference": "First publication; no prior snapshot exists and no unpublish operation is provided"},
         }
         # Stage both recovery paths before changing current.json. A full disk
         # after publication must not require rewriting either JSON document.

@@ -111,6 +111,95 @@ class LocalSyncTests(unittest.TestCase):
                 sync(SOURCE, root)
             self.assertEqual(load(next((root / "receipts").glob("*.json")))["result"], "success")
 
+    def test_rollback_is_claimed_only_with_a_prior_snapshot(self):
+        with tempfile.TemporaryDirectory() as temp:
+            first = sync(SOURCE, temp)
+            self.assertFalse(load(first["receipt"])["rollback"]["supported"])
+            second = sync(dict(SOURCE, revision="0.2.0"), temp, first["snapshot"])
+            self.assertTrue(load(second["receipt"])["rollback"]["supported"])
+
+    def test_missing_pointer_or_receipt_is_detected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            first = sync(SOURCE, root)
+            pointer = root / "current.json"
+            saved = pointer.read_bytes()
+            pointer.unlink()
+            with self.assertRaisesRegex(ValueError, "pointer missing"):
+                sync(SOURCE, root)
+            self.assertFalse(pointer.exists())
+            pointer.write_bytes(saved)
+            receipt = Path(first["receipt"])
+            receipt.rename(root / "moved.json")
+            for action in (lambda: sync(SOURCE, root, first["snapshot"]),
+                           lambda: synchronize.restore(first["snapshot"], root, first["snapshot"])):
+                with self.assertRaisesRegex(ValueError, "no matching success receipt"):
+                    action()
+            (root / "moved.json").rename(receipt)
+            self.assertEqual(sync(SOURCE, root, first["snapshot"])["status"], "unchanged")
+
+    def test_pointer_is_bound_to_its_own_transaction(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            first = sync(SOURCE, root)
+            second = sync(dict(SOURCE, revision="0.2.0"), root, first["snapshot"])
+            pointer = load(root / "current.json")
+            pointer["transaction"] = Path(first["receipt"]).stem
+            (root / "current.json").write_text(canonical(pointer))
+            with self.assertRaisesRegex(ValueError, "no matching success receipt"):
+                sync(SOURCE, root, second["snapshot"])
+
+    def test_pointer_without_transaction_id_uses_its_recorded_value(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            first = sync(SOURCE, root)
+            pointer = load(root / "current.json")
+            del pointer["transaction"]
+            (root / "current.json").write_text(canonical(pointer))
+            receipt = load(first["receipt"])
+            receipt["changes"][0]["after"] = pointer
+            Path(first["receipt"]).write_text(canonical(receipt))
+            self.assertEqual(sync(SOURCE, root, first["snapshot"])["status"], "unchanged")
+            receipt["changes"][0]["after"] = dict(pointer, previous="0" * 64)
+            Path(first["receipt"]).write_text(canonical(receipt))
+            with self.assertRaisesRegex(ValueError, "no matching success receipt"):
+                sync(SOURCE, root, first["snapshot"])
+
+    def test_failed_first_run_can_be_retried(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "stream"
+            replace = os.replace
+
+            def fail_pointer(src, dst):
+                if dst == root / "current.json":
+                    raise OSError("simulated pointer failure")
+                return replace(src, dst)
+
+            with patch("synchronize.os.replace", side_effect=fail_pointer):
+                with self.assertRaises(OSError):
+                    sync(SOURCE, root)
+            self.assertEqual(sync(SOURCE, root)["status"], "updated")
+
+    def test_archives_from_an_older_producer_stay_usable(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            first = sync(SOURCE, root)["snapshot"]
+            newer = "cross-repo-fixture/0.2"
+            with patch("compiler.VERSION", newer):
+                second = sync(dict(SOURCE, fixture_version=newer, revision="0.2.0"), root, first)["snapshot"]
+                self.assertEqual(synchronize.restore(first, root, second)["status"], "updated")
+                pack = root / "snapshots" / first / "pack.json"
+                changed = load(pack)
+                changed["projections"][0]["projection"]["words"] = "Replaced"
+                pack.write_text(canonical(changed))
+                receipt = load(pack.with_name("receipt.json"))
+                receipt.pop("receipt_hash")
+                receipt["output_sha256"]["pack.json"] = hashlib.sha256(pack.read_bytes()).hexdigest()
+                receipt["receipt_hash"] = digest(receipt)
+                pack.with_name("receipt.json").write_text(canonical(receipt))
+                with self.assertRaisesRegex(ValueError, "snapshot identity"):
+                    synchronize.restore(second, root, first)
+
 
 class RecoveryTests(unittest.TestCase):
     def setUp(self):

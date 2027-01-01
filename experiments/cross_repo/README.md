@@ -44,3 +44,18 @@ the saved snapshots, previous.json when present, and the named receipt.
 A cancelled receipt cannot establish publication. Hold for explicit reconciliation
 if any step is uncertain. Never delete the lock to force a retry. No automatic
 unlock, network transfer, policy change or authority grant occurs.
+
+This procedure covers an interrupted process only. Files and directories are not
+flushed to disk in order, so after power loss or an operating-system crash a
+success receipt may survive without its pointer update. Treat the stream as
+uncertain then and reconcile it by hand, even when no lock remains.
+
+Each new pointer names the transaction that wrote it. A refresh or restore stops
+if that success receipt is missing or differs, or if current.json is missing
+after any recorded success. Pointers from before transaction IDs need a success
+receipt recording the same pointer value. A first publication reports rollback
+as unsupported, because there is no prior snapshot to select.
+
+Archives made by another producer version are checked against their recorded
+version and snapshot ID; only same-version archives are compiled again. JSON
+numbers that would be rounded on load are rejected.

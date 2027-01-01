@@ -1,6 +1,8 @@
 import copy
+import hashlib
 import json
 from pathlib import Path
+import shutil
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -65,6 +67,30 @@ class CrossingTests(unittest.TestCase):
                 path.write_text(body)
                 with self.assertRaises(ValueError):
                     load(path)
+
+    def test_numbers_that_would_round_are_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "number.json"
+            for text in ("1.00000000000000001", "1e400", "1e-400", "0.12345678901234567890"):
+                path.write_text('{"value":' + text + "}")
+                with self.assertRaisesRegex(ValueError, "represented exactly"):
+                    load(path)
+            for text, value in (("0.1", 0.1), ("1.50", 1.5), ("1e3", 1000.0), ("-0.0", 0.0)):
+                path.write_text('{"value":' + text + "}")
+                self.assertEqual(load(path)["value"], value)
+
+    def test_stylesheet_line_endings_are_preserved(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            shutil.copytree(Path(__file__).with_name("styles"), root / "styles")
+            css = (root / "styles/quirk.css").read_bytes().replace(b"\n", b"\r\n")
+            (root / "styles/quirk.css").write_bytes(css)
+            lock = load(root / "styles/style-lock.json")
+            lock["output_sha256"]["quirk.css"] = hashlib.sha256(css).hexdigest()
+            (root / "styles/style-lock.json").write_text(canonical(lock))
+            with patch("compiler.__file__", str(root / "compiler.py")):
+                write_pack(compile_pack(SOURCE), root / "out")
+            self.assertEqual((root / "out/quirk.css").read_bytes(), css)
 
     def test_write_hashes_and_preserve_existing(self):
         with tempfile.TemporaryDirectory() as temp:

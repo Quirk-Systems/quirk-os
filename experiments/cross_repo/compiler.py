@@ -1,5 +1,6 @@
 """Local synthetic projection experiment; no network, authority grants, or canon writes."""
 import copy
+from decimal import Decimal
 import hashlib
 import json
 import os
@@ -31,7 +32,14 @@ def load(path):
         return result
     def bad_constant(value):
         raise ValueError("non-finite JSON value")
-    return json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=pairs, parse_constant=bad_constant)
+    def exact_float(text):
+        # Rounding here would change the source before it is hashed or copied.
+        value = float(text)
+        if Decimal(repr(value)) != Decimal(text):
+            raise ValueError("JSON number cannot be represented exactly")
+        return value
+    return json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=pairs,
+                      parse_constant=bad_constant, parse_float=exact_float)
 
 
 def compile_pack(source):
@@ -83,9 +91,9 @@ def compile_pack(source):
     return {"source": source, "source_sha256": source_hash, "projections": projections}
 
 
-def pack_receipt(pack, hashes):
+def pack_receipt(pack, hashes, workflow=None):
     return {
-        "workflow": VERSION, "status": "candidate", "source_sha256": pack["source_sha256"],
+        "workflow": VERSION if workflow is None else workflow, "status": "candidate", "source_sha256": pack["source_sha256"],
         "output_sha256": hashes, "effect": "local synthetic files",
         "accepted": False, "reused": False, "observed_effect": None,
         "rollback": "remove only this new output directory; retain source and receipt",
@@ -108,17 +116,17 @@ def write_pack(pack, destination):
             (temp / name).write_bytes(encoded)
             hashes[name] = hashlib.sha256(encoded).hexdigest()
         styles = Path(__file__).with_name("styles")
-        css = (styles / "quirk.css").read_text(encoding="utf-8")
+        css = (styles / "quirk.css").read_bytes()  # The lock pins bytes, including line endings.
         lock = load(styles / "style-lock.json")
-        if hashlib.sha256(css.encode("utf-8")).hexdigest() != lock["output_sha256"]["quirk.css"]:
+        if hashlib.sha256(css).hexdigest() != lock["output_sha256"]["quirk.css"]:
             raise ValueError("style projection digest mismatch")
         cards = "".join(
             '<section class="quirk-card"><h2>' + html.escape(p["projection"]["domain"].title()) +
             '</h2><p>' + html.escape(p["projection"]["interpretation"]) + '</p></section>'
             for p in pack["projections"])
         styled = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Quirk Branchwork</title><link rel="stylesheet" href="quirk.css"><body class="quirk-document"><p>Borrowed Tomorrow · candidate branches</p><h1>' + html.escape(pack["source"]["words"]) + '</h1><p>' + html.escape(pack["source"]["attribution"]) + '</p><div class="quirk-grid">' + cards + '</div><p>Source revision: ' + html.escape(pack["source"]["revision"]) + '</p><p><code>' + pack["source_sha256"] + '</code></p><p>No human preference, commitment or creative grade is recorded.</p></body></html>\n'
-        for name, content in {"index.html": styled, "quirk.css": css, "style-lock.json": canonical(lock) + "\n"}.items():
-            encoded = content.encode("utf-8")
+        for name, encoded in {"index.html": styled.encode("utf-8"), "quirk.css": css,
+                              "style-lock.json": (canonical(lock) + "\n").encode("utf-8")}.items():
             (temp / name).write_bytes(encoded)
             hashes[name] = hashlib.sha256(encoded).hexdigest()
         receipt = pack_receipt(pack, hashes)
