@@ -1,0 +1,90 @@
+{
+  "schema_version": "evidence-receipt.v1",
+  "receipt_id": "qreceipt.qtax-exp-001.5393fa7da485",
+  "repository": "Quirk-Systems/quirk-os",
+  "status": "verified",
+  "subject": {
+    "base_commit": "80f53905f793751aa47ed4093d5dd035cab608ff",
+    "commit": "5393fa7da4854a994b07faeab0dd136b2af9346e",
+    "changed_paths": [
+      ".github/workflows/sync-control-plane-conformance.yml",
+      "docs/sync-control-plane/SEMANTIC_DISCOVERY.md",
+      "evals/sync-control-plane/semantic-discovery-trial.json",
+      "scripts/sync_control_plane/semantic_discovery.py",
+      "tests/test_semantic_discovery.py"
+    ]
+  },
+  "claims": [
+    {
+      "claim_id": "qclaim.qtax-exp-001.5393fa7da485",
+      "claim_type": "test",
+      "authority_effect": "none",
+      "statement": "Hosted Sync Control Plane Conformance job 145888866612 executed against merge 2a48155e593fda4bee4dcd2213997379d1da1dd8, whose Git tree exactly matches subject 5393fa7da4854a994b07faeab0dd136b2af9346e. 481 unittest methods ran; 480 passed, one skipped. All 21 SemanticDiscoveryTests passed. Admission conformance and committed-result comparison passed; database-guard job 145888708123 succeeded. Evidence: https://github.com/Quirk-Systems/quirk-os/actions/runs/47588382912. Source and mappings are documented/synthetic candidate evidence, not actual portfolio integration or independent human fidelity/ownership verification. No admission, authorization, merge or deployment.",
+      "evidence_paths": [
+        ".github/workflows/sync-control-plane-conformance.yml",
+        "docs/sync-control-plane/SEMANTIC_DISCOVERY.md",
+        "evals/sync-control-plane/semantic-discovery-trial.json",
+        "scripts/sync_control_plane/semantic_discovery.py",
+        "tests/test_semantic_discovery.py"
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "path": ".github/workflows/sync-control-plane-conformance.yml",
+      "state": "present",
+      "git_blob": "d38e6ef865d2d8de95cbbccef6c3f9e47ecfff11",
+      "sha256": "sha256:871c2a08241bf34d606337a08873b9ff765b4112effe9e06154fa7f019c92009"
+    },
+    {
+      "path": "docs/sync-control-plane/SEMANTIC_DISCOVERY.md",
+      "state": "present",
+      "git_blob": "cb41a44e75ab229e7d12153a549af7e66c8f448e",
+      "sha256": "sha256:4f1cdbbe50c0d0b9a69ce72373ec0956cbf50bcd5474c08049cc8478de0cf759"
+    },
+    {
+      "path": "evals/sync-control-plane/semantic-discovery-trial.json",
+      "state": "present",
+      "git_blob": "2c3d3e9ac8805b6197b6e02d43e9a425e4449b0f",
+      "sha256": "sha256:fc49410e42e3d1977e511525fe453ab53bdad1720bd4884dfc98208ce4520951"
+    },
+    {
+      "path": "scripts/sync_control_plane/semantic_discovery.py",
+      "state": "present",
+      "git_blob": "12516cc27f22ffde47ad2d7aebb167d71d6ce884",
+      "sha256": "sha256:9b40788a980ff258bc25cb80bcc6101727ac3dcf62745ec3979acbf4fa65c343"
+    },
+    {
+      "path": "tests/test_semantic_discovery.py",
+      "state": "present",
+      "git_blob": "6b63feb7f4556f1ed10e0472c11db91d38f81745",
+      "sha256": "sha256:4d8cffce70d9edd4c6ebb808549dcc17cc50873a58ef31f995475804ba92049d"
+    }
+  ],
+  "verification": {
+    "commands": [
+      {
+        "command": "python -m unittest discover -s tests -p 'test_*.py' -v",
+        "result": "pass",
+        "exit_code": 0
+      },
+      {
+        "command": "python scripts/validate_sync_control_plane.py --repo . --output evals/sync-control-plane/conformance-results.json --metrics-output evals/sync-control-plane/conformance-metrics.json --write-step-summary --require-admit",
+        "result": "pass",
+        "exit_code": 0
+      },
+      {
+        "command": "git diff --exit-code -- evals/sync-control-plane/conformance-results.json",
+        "result": "pass",
+        "exit_code": 0
+      }
+    ],
+    "verified_at": "2026-12-06T00:34:36Z"
+  },
+  "authority": {
+    "admission_effect": "none",
+    "authority_ref": null
+  },
+  "correction": null,
+  "receipt_sha256": "sha256:2c793fc5c2114e719e2730732d543645eb8c6ea70c0b67ca66543f9ad458e9ec"
+}

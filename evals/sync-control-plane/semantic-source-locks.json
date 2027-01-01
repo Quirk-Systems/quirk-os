@@ -1,0 +1,105 @@
+{
+  "schema_version": "semantic-source-locks.v1",
+  "sources": [
+    {
+      "domain": "application",
+      "repository": "Quirk-Systems/quirk-feed",
+      "commit": "27f770fd43540f7acafb3c5e82c552856e66344a",
+      "path": ".quirk/manifest.json",
+      "blob_sha": "08270498b6d636de93cf463ddea071bd50467953",
+      "pointer": "/semantic_impact/projections/1",
+      "expected": "source-taxonomy",
+      "limitation": "Manifest projection; not a live taxonomy."
+    },
+    {
+      "domain": "agent",
+      "repository": "Quirk-Systems/quirk-os",
+      "commit": "80f53905f793751aa47ed4093d5dd035cab608ff",
+      "path": "agents/registry.json",
+      "blob_sha": "554127d49eb28998782deaaa7818c8d25c80cd44",
+      "pointer": "/agents/0/status",
+      "expected": "candidate",
+      "limitation": "Candidate agent; no execution permission inferred."
+    },
+    {
+      "domain": "skill",
+      "repository": "Quirk-Systems/quirk-os",
+      "commit": "80f53905f793751aa47ed4093d5dd035cab608ff",
+      "path": "skills/registry.json",
+      "blob_sha": "84d84c1522357b1eae14d3245be83f4263799d02",
+      "pointer": "/skills/9/id",
+      "expected": "quirk-semantic-label-foundry",
+      "limitation": "Candidate skill; no admission inferred."
+    },
+    {
+      "domain": "plugin",
+      "repository": "Quirk-Systems/project-scaffold",
+      "commit": "1e04dfc91941905fff7312403bf0817eb2768c0f",
+      "path": "docs/recommendations/mcp/MCP.md",
+      "blob_sha": "e75b9f8104425d103a7fd9f06c36dbbde4e9702b",
+      "pointer": null,
+      "expected": "repo TBD",
+      "limitation": "Documented MCP candidate; installed plugin not verified."
+    },
+    {
+      "domain": "service",
+      "repository": "Quirk-Systems/quirk-generator",
+      "commit": "8b5d979e3c4cb42f076d2bf5836267e290bf873f",
+      "path": "lib/provider-config.ts",
+      "blob_sha": "2def6d1db553ab0690da21e845b1db633916d11e",
+      "pointer": null,
+      "expected": "export type ProviderKey = \"fal\";",
+      "limitation": "Provider declaration only; availability and rights unverified."
+    },
+    {
+      "domain": "framework",
+      "repository": "Quirk-Systems/quirk-feed",
+      "commit": "27f770fd43540f7acafb3c5e82c552856e66344a",
+      "path": "README.md",
+      "blob_sha": "f8b1af4183d1472be73f9d371318f0b4f101491c",
+      "pointer": null,
+      "expected": "Edge runtimes and ephemeral serverless filesystems are not supported.",
+      "limitation": "Documented runtime incompatibility, not a tested transfer."
+    },
+    {
+      "domain": "resource",
+      "repository": "Quirk-Systems/.github",
+      "commit": "45abd75aeea6681f0b3b04fa63e865037620e474",
+      "path": ".quirk/registry.json",
+      "blob_sha": "601015d1d3faea6c664332b4c243f33eaea0098e",
+      "pointer": "/concepts/8/id",
+      "expected": "concept.provenance",
+      "limitation": "Canonical identifier only; no ownership grant inferred."
+    },
+    {
+      "domain": "experience",
+      "repository": "Quirk-Systems/project-scaffold",
+      "commit": "1e04dfc91941905fff7312403bf0817eb2768c0f",
+      "path": ".claude/agents/experience-critic.md",
+      "blob_sha": "3df79316441c6e465213d9cec5cff25a98c63771",
+      "pointer": null,
+      "expected": "Mark untested behavior `unresolved`.",
+      "limitation": "Authored review criterion; no human trial or behavior verified."
+    },
+    {
+      "domain": "core",
+      "repository": "Quirk-Systems/quirk-core",
+      "commit": "b3162b0cd6dcc6c07570f240ca33c711ed860f0b",
+      "path": "contracts/v0.2/TRANCHE.json",
+      "blob_sha": "2aadbc1a01cb5e66c8d5f182d7b0cdb4f429341b",
+      "pointer": "/invariants/0",
+      "expected": "capability_never_implies_authority",
+      "limitation": "Frozen Core invariant; no amendment."
+    },
+    {
+      "domain": "application",
+      "repository": "Quirk-Systems/quirk-feed",
+      "commit": "27f770fd43540f7acafb3c5e82c552856e66344a",
+      "path": "README.md",
+      "blob_sha": "f8b1af4183d1472be73f9d371318f0b4f101491c",
+      "pointer": null,
+      "expected": "A handle is display text, not a verified\nidentity.",
+      "limitation": "Feed explicitly distinguishes a display label from authenticated identity."
+    }
+  ]
+}
